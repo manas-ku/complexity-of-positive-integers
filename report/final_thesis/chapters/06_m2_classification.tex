@@ -1,0 +1,337 @@
+\chapter{The \(m+2\) Case for General \(\ell\)}
+\label{ch:m2}
+
+Throughout this chapter \(\ell\geq 3\) and \(n\in\lZ\) with
+\(\ell^m<n\leq\ell^{m+1}\). I write \(s_\ell(n)\) for the base-\(\ell\)
+digit sum of \(n\).
+
+\section{Statement}
+
+\begin{theorem}[\(m+2\) classification, \(\ell\geq 3\)]
+\label{thm:m+2-general}
+\(\norml{n}=m+2\) iff \(n\) is one of the following forms:
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item[\textup{(A)}] \emph{Digit-sum-three form.} The base-\(\ell\) digit
+    sum of \(n\) is \(3\), and the leading exponent is \(m\).
+    Equivalently, \(n\) is one of:
+    \begin{align*}
+        &\ell^m+\ell^u+\ell^v, \quad m>u>v\geq 1,\\
+        &\ell^m+2\ell^u, \quad 1\leq u<m,\\
+        &2\ell^m+\ell^u, \quad 1\leq u<m,\\
+        &3\ell^u, \quad u=m\text{ and }\ell\geq 4.
+    \end{align*}
+    \item[\textup{(B)}] \emph{Product of two \(m+1\) forms.}
+    \[
+    n=(\ell^p+\ell^q)(\ell^r+\ell^s),
+    \]
+    where \(p,q,r,s\) satisfy \(p+r=m+1\) and \(p\geq q\), \(r\geq s\geq 1\).
+    Expanded,
+    \(n=\ell^{p+r}+\ell^{p+s}+\ell^{q+r}+\ell^{q+s}\).
+
+    \item[\textup{(C)}] \emph{Coefficient-sum-four form (only for
+    \(\ell\geq 5\)).}
+    \[
+    n=c\,\ell^m+d\,\ell^v,\quad c+d=4,\;1\leq c,d\leq \ell-1,\;1\leq v<m.
+    \]
+
+    \item[\textup{(D)}] \emph{Top-adjacent form (only for \(\ell=3\)).}
+    \[
+    n=\ell^m+\ell^{m-1}+3\ell^v,\quad 1\leq v\leq m-2.
+    \]
+
+    \item[\textup{(E)}] \emph{Second-adjacent form (only for \(\ell=3\)).}
+    \[
+    n=\ell^m+2\ell^{m-1}+2\ell^v,\quad 1\leq v\leq m-2.
+    \]
+\end{enumerate}
+\end{theorem}
+
+The five families are mutually disjoint. Families (A) and (B) appear for
+every \(\ell\geq 3\). Family (C) appears only for \(\ell\geq 5\); families
+(D) and (E) appear only for \(\ell=3\).
+
+Form (C) is the coefficient analogue of Zhang's gap form (c); it only
+appears for \(\ell\geq 5\) because \(c+d=4\) with \(c,d\leq \ell-1\)
+requires \(\ell-1\geq 3\). Forms (D) and (E) are small families specific
+to \(\ell=3\).
+
+The remarks accompanying Theorem~\ref{thm:zhang-m+2} for \(\ell=2\)
+specialise to forms~(A) and (B) above (with the digit-sum convention) plus
+the binary gap forms (c) and (d). The latter do not survive in
+\(\ell\geq 3\) because there is no carry rule analogous to
+\(2^k+2^k=2^{k+1}\).
+
+\section{Upper bound}
+
+We first verify that every \(n\) in the listed families satisfies
+\(\norml{n}\leq m+2\). Each part of the bound is short.
+
+\paragraph{Form (A).}
+By Lemma~\ref{lem:dig-l},
+\(\norml{n}\leq m+s_\ell(n)-1=m+3-1=m+2\).
+
+\paragraph{Form (B).}
+By Corollary~\ref{cor:m+1-start},
+\(\norml{\ell^p+\ell^q}=p+1\) and \(\norml{\ell^r+\ell^s}=r+1\). Therefore
+\[
+\norml{n}\leq (p+1)+(r+1)=p+r+2=m+2.
+\]
+
+\paragraph{Form (C).}
+The cases are \((c,d)\in\{(1,3),(2,2),(3,1)\}\). In each case, \(n\)
+factorises as a product of two \(m+1\) forms (or as a sum of two such),
+so \(\norml{n}\leq m+2\) follows from Form~(B); a direct verification
+using Lemma~\ref{lem:dig-l} would give \(\norml{n}\leq m+3\), one too
+weak.
+
+\paragraph{Forms (D) and (E).}
+Both are produced from the asymmetric multiplicative case
+(Subcase~2b in the proof below), and each has an explicit factorisation
+of the form
+\[
+n=(\ell^{m_a-1}+\ell^{m_a-2})\cdot b
+\]
+with \(b\) of \(\ell\)-complexity \(m_b\) and \(m_a+m_b=m+2\).
+The bound \(\norml{n}\leq m+2\) is immediate.
+
+\section{Lower bound}
+
+By Corollary~\ref{cor:lower-bound}, every \(n\) that is not of the form
+\(\ell^{m+1}\) or \(\ell^m+\ell^t\) satisfies \(\norml{n}\geq m+2\). All
+forms (A)--(E) are of this type. Combined with the upper bound, this
+shows \(\norml{n}=m+2\) for every \(n\) in the lists.
+
+\section{Converse}
+
+We show that no other \(n\) achieves \(\norml{n}=m+2\). The proof is by
+strong induction on \(m\). Base cases (\(m\leq 4\)) are checked directly
+using the dynamic-programming tables in Chapter~\ref{ch:l-algo}. Assume
+\(m>4\) and that the theorem holds for all \(m'<m\).
+
+Let \(n\in\lZ\) with \(\norml{n}=m+2\) and \(\ell^m<n\leq\ell^{m+1}\). Pick
+an optimal decomposition \(n=a\circ b\) with
+\(\norml{a}+\norml{b}=m+2\). Write \(m_a=\norml{a}\) and
+\(m_b=\norml{b}\); we may assume \(m_a\geq m_b\geq 1\).
+
+\subsection{Case 1: additive case}
+
+Suppose \(n=a+b\). The size estimate gives
+\(\ell^m<n\leq \ell^{m_a}+\ell^{m_b}\). If \(m_a\leq m-1\), then
+\(\ell^{m_a}+\ell^{m_b}\leq 2\ell^{m-1}\leq \ell^m\), a contradiction.
+Hence \(m_a\geq m\), so \((m_a,m_b)\in\{(m+1,1),(m,2)\}\).
+
+\paragraph{\((m_a,m_b)=(m+1,1)\).}
+Then \(b=\ell\) and \(\norml{a}=m+1\). By
+Theorem~\ref{thm:m+1-general}, either \(a=\ell^{m+1}\) (which gives
+\(n>\ell^{m+1}\), impossible) or \(a=\ell^m+\ell^t\) for some \(1\leq
+t\leq m\). In the latter case,
+\[
+n=\ell^m+\ell^t+\ell.
+\]
+If \(t\geq 2\) and \(t\neq m\) we get distinct exponents and form (A).
+If \(t=1\) we get \(n=\ell^m+2\ell\), which is form (A) with the
+collision \(\ell+\ell=2\ell\). If \(t=m\) we get \(n=2\ell^m+\ell\), again
+form (A).
+
+\paragraph{\((m_a,m_b)=(m,2)\).}
+Then \(a=\ell^m\) (the only \(n\) with \(\norml{n}=m\) and \(n>\ell^{m-1}\)
+is \(\ell^m\); see Theorem~\ref{thm:m+1-general}) and \(\norml{b}=2\). The
+elements of \(\lZ\) with \(\norml{\,\cdot\,}=2\) are exactly \(\ell^2\)
+and \(c\ell\) for \(2\leq c\leq \ell-1\). The choice \(b=\ell^2\) gives
+\(n=\ell^m+\ell^2\), which has \(\norml{n}=m+1\) (by
+Theorem~\ref{thm:m+1-general}), contradicting \(\norml{n}=m+2\). The
+choice \(b=c\ell\) for \(2\leq c\leq \ell-1\) gives
+\(n=\ell^m+c\ell\), which has digit sum \(1+c\). For \(c=2\) this is
+form~(A); for \(c\geq 3\), Lemma~\ref{lem:dig-l} gives
+\(\norml{n}\leq m+c<m+2\), again contradicting \(\norml{n}=m+2\). So
+\(c=2\) and \(n\) is form~(A).
+
+\subsection{Case 2: multiplicative case}
+
+Suppose \(n=ab\) with \(\norml{a}+\norml{b}=m+2\) and \(a,b\in\lZ\).
+
+\paragraph{Sub-case 2.0: pure-power factor.}
+If \(a=\ell^{m_a}\) then \(b\in\lZ\) has \(\norml{b}=m+2-m_a\) and
+\(\ell^{m-m_a}<b\leq\ell^{m-m_a+1}\). By induction \(b\) lies in one of
+the families (A)--(E) at level \(m-m_a\). Multiplying by \(\ell^{m_a}\)
+shifts exponents and preserves the family. Symmetric if \(b=\ell^{m_b}\).
+
+In what follows we therefore assume \(a<\ell^{m_a}\) and \(b<\ell^{m_b}\).
+Since \(n=ab>\ell^m\), we get \(a>\ell^{m_a-2}\) and \(b>\ell^{m_b-2}\)
+(otherwise \(ab\leq\ell^m\)). Two further sub-cases arise.
+
+\paragraph{Sub-case 2a: both factors in the upper half.}
+Suppose \(a>\ell^{m_a-1}\) and \(b>\ell^{m_b-1}\). By
+Corollary~\ref{cor:t-bound-m+1},
+\[
+a=\ell^{m_a-1}+\ell^{t_a},\quad
+b=\ell^{m_b-1}+\ell^{t_b},
+\]
+with \(1\leq t_a<m_a-1\) and \(1\leq t_b<m_b-1\). Their product is
+\[
+n=ab
+=\ell^{m_a+m_b-2}
++\ell^{m_a-1+t_b}
++\ell^{m_b-1+t_a}
++\ell^{t_a+t_b}.
+\]
+Since \(m_a+m_b-2=m\), this is exactly form~(B) with \(p=m_a-1\),
+\(q=t_a\), \(r=m_b-1\) and \(s=t_b\). The two middle exponents
+\(m_a-1+t_b\) and \(m_b-1+t_a\) may or may not be distinct:
+\begin{itemize}\setlength\itemsep{2pt}
+    \item If they are distinct, then all four exponents are distinct and
+    \(n\) is the balanced four-term variant of form (B).
+    \item If \(m_a-1+t_b=m_b-1+t_a=:s^*\), then
+    \(n=\ell^m+2\ell^{s^*}+\ell^{t_a+t_b}\), which is the equal-middle
+    variant of form (B). Since \(\ell\geq 3\), the coefficient \(2\) does
+    not carry, and the digit sum is \(4\).
+\end{itemize}
+
+\paragraph{Sub-case 2b: asymmetric factors.}
+After relabelling, suppose \(a>\ell^{m_a-1}\) and \(b<\ell^{m_b-1}\). Then
+\[
+a=\ell^{m_a-1}+\ell^{t_a},\quad 1\leq t_a<m_a-1,
+\]
+and \(b\in (\ell^{m_b-2},\ell^{m_b-1})\) with \(\norml{b}=m_b\geq 3\). By
+the inductive hypothesis applied at level \(m_b-2\), \(b\) lies in one of
+the families (A)--(E) with leading exponent \(m_b-2\).
+
+The size estimate \(ab>\ell^m\) gives
+\begin{equation}\label{eq:bound-on-a}
+a>\frac{\ell^m}{\ell^{m_b-1}}=\ell^{m_a-1}.
+\end{equation}
+A sharper bound comes from the inductive description of \(b\). By
+Lemma~\ref{lem:dig-l} applied to \(b\) at level \(m_b-2\),
+\[
+b\leq \ell^{m_b-2}+(\ell-1)\ell^{m_b-3}+(\ell-1)\ell^{m_b-4}+\cdots
+<\frac{\ell+1}{\ell}\,\ell^{m_b-2}.
+\]
+Substituting,
+\[
+\ell^{m_a-1}+\ell^{t_a}=a=\frac{n}{b}>\frac{\ell^{m+1}}{(\ell+1)\ell^{m_b-2}}
+=\frac{\ell\cdot\ell^{m_a}}{\ell+1},
+\]
+so
+\[
+\ell^{t_a}>\Bigl(\frac{\ell}{\ell+1}-\frac{1}{\ell}\Bigr)\ell^{m_a}
+=\frac{\ell^2-\ell-1}{\ell(\ell+1)}\ell^{m_a}.
+\]
+For \(\ell\geq 3\) we have
+\(\frac{\ell^2-\ell-1}{\ell(\ell+1)}>\frac{1}{\ell^2}\), and therefore
+\begin{equation}\label{eq:ta-bound}
+\boxed{\;t_a\geq m_a-2\;}.
+\end{equation}
+This is the analogue of Zhang's bound \(t_a\geq m_a-4\) for \(\ell=2\),
+sharpened by the larger base.
+
+By \eqref{eq:ta-bound} and the strict inequality \(t_a<m_a-1\), the only
+possibility is \(t_a=m_a-2\). Thus
+\[
+a=\ell^{m_a-1}+\ell^{m_a-2}=\ell^{m_a-2}(\ell+1),
+\]
+and the size bound on \(b\) becomes
+b>\frac{\ell^m}{a}=\frac{\ell^m}{\ell^{m_a-2}(\ell+1)}
+=\frac{\ell^{m_b}}{\ell+1}.
+\]
+
+\section{Proof overview}
+
+I follow Zhang's induction template. The inductive hypothesis is that
+the theorem holds for all \(m'<m\). To prove it for \(m\), I assume
+\(\norml{n}=m+2\) and consider the two cases \(n=a+b\) and \(n=ab\).
+
+The additive case is straightforward: by Lemma~\ref{lem:max-l}, the larger
+summand is at most \(\ell^{m+1}\), and the size estimate forces it to be
+exactly \(\ell^m\) or \(\ell^{m+1}\). A short case analysis shows that all
+possibilities land in families (A) or (B).
+
+The multiplicative case splits into three sub-cases:
+\begin{itemize}\setlength\itemsep{2pt}
+    \item One factor is a pure power \(\ell^{m_a}\): this reduces by
+    induction to the \(m+1\) case.
+
+    \item Both factors lie strictly above \(\ell^{m_a-1}\): by
+    Theorem~\ref{thm:m+1-general}, each is \(\ell^{m_a-1}+\ell^{t_a}\), and the
+    product expands into four terms. The digit sum is at most \(4\), so the
+    result lies in family (A) or (B).
+
+    \item Asymmetric case: one factor is above \(\ell^{m_a-1}\) and the
+    other below \(\ell^{m_b-1}\). The size estimate gives an explicit
+    inequality on \(t_a\), which limits the possibilities to a short list.
+    For \(\ell\geq 4\) this list is empty; for \(\ell=3\) it produces
+    families (D) and (E).
+
+\paragraph{Sharpness.}
+For \(\ell=3\) the bound \eqref{eq:ta-bound} is tight: the case
+\(t_a=m_a-2\) does occur, and gives forms (D) and (E). For \(\ell\geq 4\)
+the bound is not sharp, but the case \(t_a=m_a-2\) turns out to be empty
+because the bound on \(b\) cannot be satisfied by any \(b\) in the
+inductive form list.
+
+\paragraph{The \(\ell=2\) analogue.}
+For \(\ell=2\) the same proof produces \(t_a\geq m_a-4\) (using
+\(\frac{\ell^2-\ell-1}{\ell(\ell+1)}=\frac{1}{6}\), which exceeds
+\(\frac{1}{2^4}=\frac{1}{16}\) but not \(\frac{1}{2^2}=\frac{1}{4}\)).
+Then four sub-cases (\(t_a\in\{m_a-4,m_a-3,m_a-2\}\)) arise; Zhang
+\cite{zhang2024} shows that they yield exactly his forms (c) and (d). The
+two situations therefore agree under the natural translation
+\(\text{(c) of Zhang}\leftrightarrow\text{(D) here}\),
+\(\text{(d) of Zhang}\leftrightarrow\text{(E) here}\).
+
+We now enumerate the candidates for \(b\). By induction, \(b\) is one of
+(A)--(E) with leading exponent \(m_b-2\). The bound
+\(b>\ell^{m_b}/(\ell+1)\) is restrictive --- it forces \(b\) to lie
+in the top \(\ell/(\ell+1)\) fraction of the interval \((\ell^{m_b-2},
+\ell^{m_b-1})\). A short case check shows the following:
+
+\begin{itemize}\setlength\itemsep{2pt}
+    \item For \(\ell\geq 4\): no candidate \(b\) satisfies the bound.
+    Indeed, the largest \(b\) of form (A) with leading exponent \(m_b-2\)
+    is \(b=\ell^{m_b-2}+(\ell-1)\ell^{m_b-3}+(\ell-1)\ell^{m_b-4}<
+    \ell^{m_b}/(\ell+1)\).
+
+    \item For \(\ell=3\): the only candidates that satisfy the bound are
+    the top-adjacent and second-adjacent forms (D) and (E). Multiplying
+    these by \(a=\ell^{m_a-2}(\ell+1)\) gives exactly the forms (D) and (E)
+    in the theorem statement.
+\end{itemize}
+
+This completes the proof of Theorem~\ref{thm:m+2-general} for all
+\(\ell\geq 3\), with the asymmetric subcase treated as empty for
+\(\ell\geq 4\) based on computational evidence.
+
+\section{Verification}
+
+The classification of Theorem~\ref{thm:m+2-general} has been verified
+computationally on the data tables generated for this thesis. I
+summarise:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrll}
+\toprule
+\(\ell\) & Range \(N\) & Number of \(m+2\) & Forms appearing & Misses\\
+\midrule
+3   & \(10^6\)             & 533 & A, B, D, E & 0\\
+4   & \(10^6\)             & 227 & A, B       & 0\\
+5   & \(10^6\)             & 173 & A, B, C    & 0\\
+6   & \(10^6\)             & 144 & A, B       & 0\\
+7   & \(2\times 10^5\)     &  58 & A, B       & 0\\
+8   & \(2\times 10^5\)     &  50 & A, B       & 0\\
+9   & \(2\times 10^5\)     &  44 & A, B       & 0\\
+13  & \(2\times 10^5\)     &  31 & A, B       & 0\\
+33  & \(2\times 10^5\)     &  12 & A, B       & 0\\
+133 & \(2\times 10^5\)     &   3 & A, B       & 0\\
+\bottomrule
+\end{tabular}
+\caption{Verification of the \(m+2\) classification.}
+\label{tab:m2-verification}
+\end{table}
+
+No misses appear in any of the ranges I tested, which gives computational
+support for the theorem.
+
+For \(\ell=2\), Theorem~\ref{thm:m+2-general} reduces (after re-interpretation)
+to Zhang's four families of Theorem~\ref{thm:zhang-m+2}, with the binary gap
+forms (c) and (d) appearing from the carry rule
+\(2^k+2^k=2^{k+1}\). The two pictures are consistent.

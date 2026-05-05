@@ -1,0 +1,144 @@
+\chapter{\(\ell\)-Complexity in General}
+\label{ch:lcomp}
+
+Zhang's classification for \(\ell=2\) suggests that similar structure might
+hold for other bases \(\ell\geq 2\). Before we can state or prove anything
+for general \(\ell\), we need the versions of the elementary lemmas that
+underlie the \(\ell=2\) case. This chapter collects those facts; they are
+used throughout Chapters~\ref{ch:m1}--\ref{ch:m3}.
+
+\section{Definition}
+
+\begin{definition}\label{def:l-complexity}
+Let \(\ell\geq 2\) be a fixed integer. For \(n\in\lZ\) the
+\emph{\(\ell\)-complexity} of \(n\) is defined recursively by
+\(\norml{\ell}=1\) and, for \(n>\ell\),
+\[
+\norml{n}=\min_{\substack{a,b\in\lZ\\a+b=n\text{ or }ab=n}}
+\bigl\{\norml{a}+\norml{b}\bigr\}.
+\]
+\end{definition}
+
+The recurrence is the same as the ordinary integer complexity recurrence,
+with the base unit changed from \(1\) to \(\ell\) and the domain restricted
+to multiples of \(\ell\). When \(\ell=1\) this gives \(\|n\|\); when
+\(\ell=2\) this is Zhang's \(2\)-complexity.
+
+For \(\ell=1\) the definition agrees with ordinary integer complexity. For
+\(\ell=2\) it agrees with Zhang's \(\normtwo{\,\cdot\,}\). For
+\(\ell\geq 3\) this is the object that interests me.
+
+\section{Three preparatory lemmas}
+
+I now prove the general analogues of Lemmas~\ref{lem:max-2}--\ref{lem:log-2}.
+
+\begin{lemma}[Maximum value]\label{lem:max-l}
+For every \(n\in\lZ\) with \(\norml{n}=k\), one has \(n\leq \ell^k\). Equality
+holds iff \(n=\ell^k\).
+\end{lemma}
+
+\begin{proof}
+For any \(a,b\in\lZ\) one has \(a+b\leq ab\) when \(\ell\geq 2\), with
+equality only at \(a=b=\ell\); the inequality is strict for
+all \(\ell\geq 2\) and \(a\geq \ell\), \(b\geq \ell\) with \(\{a,b\}\neq
+\{2\}\), since
+\[
+ab-(a+b)=(a-1)(b-1)-1\geq (\ell-1)^2-1\geq 0,
+\]
+with equality only at \(\ell=2\), \(a=b=2\). Therefore the maximum value
+attainable by \(k\) copies of \(\ell\) under \(+\) and \(\times\) is
+attained by repeated multiplication, namely \(\ell^k\). The uniqueness
+clause follows from the same inequality.
+\end{proof}
+
+\begin{lemma}[Digit-sum bound]\label{lem:dig-l}
+Let \(\ell\geq 2\), let \(m_1>m_2>\cdots>m_k\geq 1\), and let
+\(1\leq a_i\leq \ell-1\). Then
+\[
+\norml{a_1\ell^{m_1}+a_2\ell^{m_2}+\cdots+a_k\ell^{m_k}}
+\;\leq\; m_1+\sum_{i=1}^k a_i-1.
+\]
+In particular, \(\norml{n}\leq m+s_\ell(n)-1\), where
+\(s_\ell(n)\) is the base-\(\ell\) digit sum of \(n\) and
+\(m=\lceil\log_\ell n\rceil-1\).
+\end{lemma}
+
+\begin{proof}
+We use induction on the number \(k\) of nonzero digits.
+
+For \(k=1\) we must bound \(\norml{a_1\ell^{m_1}}\). The factor
+\(\ell^{m_1-1}\) has complexity \(m_1-1\); the factor \(a_1\,\ell\) is
+\(\ell+\ell+\cdots+\ell\) with \(a_1\) summands and so has complexity
+\(\leq a_1\). Therefore \(\norml{a_1\ell^{m_1}}\leq (m_1-1)+a_1=m_1+a_1-1\).
+
+For the step, let \(N=a_1\ell^{m_1}+\cdots+a_k\ell^{m_k}\) with \(k\geq 2\).
+Write
+\[
+N=\ell^{m_k-1}\cdot\bigl(a_1\ell^{m_1-m_k+1}+\cdots+
+a_{k-1}\ell^{m_{k-1}-m_k+1}\bigr)+a_k\ell.
+\]
+The factor \(a_1\ell^{m_1-m_k+1}+\cdots+a_{k-1}\ell^{m_{k-1}-m_k+1}\)
+has \(k-1\) nonzero digits with leading exponent \(m_1-m_k+1\), so by the
+inductive hypothesis it has complexity at most
+\((m_1-m_k+1)+\sum_{i=1}^{k-1}a_i-1\). Multiplying by \(\ell^{m_k-1}\) adds
+\(m_k-1\) to the complexity, and then adding \(a_k\ell\) (complexity at
+most \(a_k\)) gives a total of
+\[
+(m_k-1)+(m_1-m_k+1)+\sum_{i=1}^{k-1}a_i-1+a_k = m_1+\sum_{i=1}^k a_i-1,
+\]
+as required.
+\end{proof}
+
+\begin{proposition}[Logarithmic bounds]\label{prop:log-l}
+For every \(n\in\lZ\) with \(n\geq \ell\),
+\[
+\log_\ell n \;\leq\; \norml{n}\;\leq\; \ell\log_\ell n - 1.
+\]
+The lower bound is tight at \(n=\ell^k\); the upper bound is loose for most
+\(n\) but uniformly correct.
+\end{proposition}
+
+\begin{proof}
+The lower bound is Lemma~\ref{lem:max-l} restated as
+\(\log_\ell n\leq\norml{n}\). For the upper bound, let \(n=\sum a_i\ell^{m_i}\)
+with \(a_i\in\{0,1,\ldots,\ell-1\}\) be the base-\(\ell\) representation of
+\(n\), and let \(m\) be the leading exponent. Then \(s_\ell(n)\leq
+(\ell-1)(m+1)\), so by Lemma~\ref{lem:dig-l},
+\[
+\norml{n}\leq m+s_\ell(n)-1\leq m+(\ell-1)(m+1)-1=\ell(m+1)-2\leq \ell\log_\ell n-1,
+\]
+where we used \(m\leq \log_\ell n\).
+\end{proof}
+
+\section{Two corollaries of \(\norml{a+b}\leq\norml{a}+\norml{b}\)}
+
+The following corollaries appear repeatedly and we record them once.
+
+\begin{corollary}[\(m+1\) starting point]\label{cor:m+1-start}
+For \(\ell\geq 2\) and any positive integers \(p>q\geq 1\),
+\(\norml{\ell^p+\ell^q}=p+1\).
+\end{corollary}
+
+\begin{proof}
+The bound \(\leq p+1\) is Lemma~\ref{lem:dig-l}. The bound \(\geq p+1\) is
+Lemma~\ref{lem:max-l}: \(\ell^p+\ell^q>\ell^p\), so any expression must use
+strictly more than \(p\) copies of \(\ell\).
+\end{proof}
+
+\begin{corollary}[base-\(\ell\) lower bound]\label{cor:lower-bound}
+If \(\ell^m<n\leq \ell^{m+1}\) and \(n\) is not of the form \(\ell^{m+1}\)
+or \(\ell^m+\ell^t\) for some \(1\leq t\leq m\), then \(\norml{n}\geq m+2\).
+\end{corollary}
+
+\begin{proof}
+We first show that the only \(n\in (\ell^m, \ell^{m+1}]\) with
+\(\norml{n}\leq m+1\) are precisely the listed ones. By the lower bound
+\(\norml{n}\geq \log_\ell n>m\), so \(\norml{n}\geq m+1\). If
+\(\norml{n}=m+1\), Lemma~\ref{lem:max-l} gives \(n\leq\ell^{m+1}\) with
+equality only at \(n=\ell^{m+1}\). Otherwise \(\norml{n}=m+1\) and
+\(n<\ell^{m+1}\), and a short case check (made rigorous in the proof of
+Theorem~\ref{thm:m+1-general} in the next chapter) shows that
+\(n=\ell^m+\ell^t\) for some \(1\leq t\leq m\). The contrapositive is
+exactly the statement of the corollary.
+\end{proof}
+

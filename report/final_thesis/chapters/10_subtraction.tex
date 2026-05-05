@@ -1,0 +1,72 @@
+\chapter{The Subtraction Variant}
+\label{ch:subtract}
+
+This chapter discusses what happens when subtraction is allowed alongside
+addition and multiplication. I define the variant complexity function
+\(\|n\|^-\) and give a brief overview of known results and open questions.
+
+\section{Definition and basic facts}
+
+\begin{definition}\label{def:complexity-minus}
+For \(n\in\mathbb Z^+\),
+\[
+\|1\|^-=1,\qquad
+\|n\|^-=\min_{\substack{a,b\in\mathbb Z^+\\a+b=n,\,a-b=n,\,b-a=n,\\
+\text{or }ab=n}}\bigl\{\|a\|^-+\|b\|^-\bigr\}.
+\]
+\end{definition}
+
+In words, every operation \(+,-,\times\) is allowed, with the proviso
+that intermediate values must be in \(\mathbb Z^+\) (so we use
+\(b-a=n\) only if \(b>a\)). Since the set of expressions for a given
+\(n\) is now a strict superset of the set in
+\eqref{eq:def-complexity}, we have \(\|n\|^-\leq\|n\|\) for every \(n\),
+and \(\|n\|^-=\|n\|\) for those \(n\) where addition and multiplication
+already give the optimum.
+
+The simplest example where subtraction strictly helps is \(n=23\): one
+checks that
+\[
+\|23\|=10,\qquad \|23\|^-=9,
+\]
+because \(23=24-1=(1+1)(1+1+1)(1+1+1+1)-1\) saves a \(1\) compared to
+the best \(+,\times\)-only expression.
+
+\section{Algorithm}
+
+The all-targets algorithm of Chapter~\ref{ch:algos} adapts almost
+verbatim. The convolution step now considers both
+\(f^-[i]=f^-[j]+f^-[i-j]\) (for \(j<i\)) and \(f^-[i]=f^-[j]+f^-[j-i]\)
+(for \(j>i\), corresponding to the subtraction \(j-(j-i)=i\)). Concretely,
+in the divide-and-conquer recursion on \([l,r]\) we now have two update
+loops at each level:
+
+\begin{algorithm}[H]
+\caption{Update step for the subtraction variant}
+\begin{algorithmic}[1]
+\For{\(i\in[\mathrm{mid}+1,r]\)}
+    \For{\(j\in[l,\mathrm{mid}]\)}
+        \If{\(i-j\geq 1\)}\Comment{usual addition}
+            \State \(f^-[i]\gets\min(f^-[i],\;f^-[j]+f^-[i-j])\)
+        \EndIf
+    \EndFor
+\EndFor
+\For{\(i\in[\mathrm{mid}+1,r]\)}\Comment{subtraction}
+    \For{\(j>i\) with \(f^-[j]\) already known}
+        \State \(f^-[i]\gets\min(f^-[i],\;f^-[j]+f^-[j-i])\)
+    \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+The subtraction loop is awkward because we need values \(f^-[j]\) for
+\(j>i\) before we know all of them. Iraids and Smotrovs
+ get around this by using a different strategy: they
+compute \(f^-\) up to some bound \(N\) by repeating the all-targets
+algorithm a small number of times, each time picking up the new
+subtraction-based improvements. After three or four passes the values
+stabilise. The asymptotic running time is therefore essentially the
+same, with a small constant-factor blow-up.
+
+I did not implement this variant in the present thesis; it is
+a natural follow-up project.

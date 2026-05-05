@@ -1,0 +1,275 @@
+% Poster: Complexity of Positive Integers
+% Final Thesis Presentation
+% Compile with XeLaTeX
+
+\documentclass[final]{beamer}
+
+\usepackage{fontspec}
+\usepackage[orientation=portrait,size=a0,scale=1.3]{beamerposter}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{trees,shapes,arrows,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usepackage{graphicx}
+
+% Define colors for form types
+\definecolor{formblue}{RGB}{51,102,204}
+\definecolor{formgreen}{RGB}{0,153,76}
+\definecolor{formorange}{RGB}{255,102,0}
+
+% 3 columns: (N+1)*sep + N*col = paperwidth => 4*0.02 + 3*0.3067 = 1.0
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.02\paperwidth}
+\setlength{\colwidth}{0.3067\paperwidth}
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+\newcommand{\norml}[1]{\|#1\|_\ell}
+\newcommand{\lZ}{\ell\mathbb{Z}^+}
+
+\title{Complexity of Positive Integers}
+\author{Manas \\ \small Enrollment No.: 21323021}
+\institute[IIT Roorkee]{Department of Mathematics \\ Indian Institute of Technology Roorkee \\ Supervisor: Prof.\ Ram Krishna Pandey}
+
+\begin{document}
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+%% ===== COLUMN 1 =====
+\begin{column}{\colwidth}
+
+  \begin{block}{What is Integer Complexity?}
+    \textbf{The Question:} Given a positive integer $n$, what is the \textbf{minimum number of 1's} needed to express $n$ using only addition and multiplication?
+
+    \textbf{Examples:}
+    \begin{itemize}
+      \item $5 = (1{+}1) + (1{+}1) + 1$ uses \textbf{5 ones} $\Rightarrow \|5\| = 5$
+      \item $6 = (1{+}1) \times (1{+}1{+}1)$ uses \textbf{5 ones} $\Rightarrow \|6\| = 5$
+      \item $19 = 1 + (1{+}1)(1{+}1{+}1)(1{+}1{+}1)$ uses \textbf{9 ones} $\Rightarrow \|19\| = 9$
+    \end{itemize}
+
+    \textbf{Formal Definition:}
+    $$\|1\| = 1, \qquad \|n\| = \min_{\substack{a,b \in \mathbb{Z}^+ \\ a+b=n \;\text{or}\; ab=n}} \bigl\{\|a\| + \|b\|\bigr\}$$
+
+    \textbf{Recursive structure for $\|6\| = 5$:}
+    \begin{center}
+    \includegraphics[width=0.6\colwidth]{tree_diagram.jpg}\\
+    \small $6 = (1{+}1) \times (1{+}1{+}1)$ uses 5 ones
+    \end{center}
+  \end{block}
+
+  \begin{block}{Known Results \& Bounds}
+    \textbf{History:} Introduced by Mahler \& Popken (1953)
+
+    \textbf{Logarithmic Bounds:}
+    \begin{itemize}
+      \item \textbf{Lower bound} (Selfridge): $\|n\| \geq 3\log_3 n$
+      \item \textbf{Upper bound} (Guy): $\|n\| \leq 3\log_2 n$
+      \item Improved (Altman): $\|n\| \leq 4.125 \log_3 n$
+    \end{itemize}
+
+    \textbf{Major Open Conjecture:}
+    Is $\|2^a \cdot 3^b\| = 2a + 3b$ for all $a \geq 1, b \geq 0$?
+    Verified computationally for large values, but \textbf{no proof exists!}
+  \end{block}
+
+  \begin{block}{Generalized $\ell$-Complexity}
+    \textbf{Extension by Zhang (2024):}
+
+    For $n \in \lZ$, define $\norml{\ell} = 1$ and
+    $$\norml{n} = \min_{\substack{a,b \in \lZ \\ a+b=n \;\text{or}\; ab=n}} \bigl\{\norml{a} + \norml{b}\bigr\}$$
+
+    \textbf{When $\ell = 1$:} Standard complexity
+
+    \textbf{When $\ell = 2$:} 2-complexity (even integers only)
+  \end{block}
+
+  \begin{block}{Zhang's Classification ($\ell = 2$)}
+    \textbf{Complete classification for $\|n\|_2 = m+1$ and $m+2$}
+
+    Let $n \in 2\mathbb{Z}^+$ and $m = \lceil \log_2 n \rceil - 1$, i.e., $2^m < n \leq 2^{m+1}$.
+
+    \textbf{Theorem (Zhang, 2024):}
+    \begin{enumerate}
+      \item $\|n\|_2 = m+1$ \textit{iff} $n = 2^{m+1}$ or $n = 2^m + 2^{m'}$ for $1 \leq m' < m$.
+      \item $\|n\|_2 = m+2$ \textit{iff} $n$ is one of \textbf{4 forms}:
+      \begin{itemize}
+        \item[(a)] $2^{m_1}{+}2^{m_2}{+}2^{m_3}$ for $m{=}m_1{>}m_2{>}m_3{\geq}1$
+        \item[(b)] $2^{m_1}{+}2^{m_2}{+}2^{m_3}{+}2^{m_4}$ with $m_1{+}m_4{=}m_2{+}m_3$
+        \item[(c)] $2^{m_1}{+}2^{m_1-3}{+}2^{m_2}{+}2^{m_2-1}$ for $m_1{\geq}m_2{+}3{\geq}6$
+        \item[(d)] $2^m{+}2^{m-5}{+}2^{m-6}{+}2^{m-7}$ for $m{\geq}10$
+      \end{itemize}
+    \end{enumerate}
+    \textit{Note: Forms (c) and (d) rely on $\ell=2$-specific merging $2^k+2^k=2^{k+1}$ and do not generalize to arbitrary $\ell$.}
+  \end{block}
+
+\end{column}
+\separatorcolumn
+
+%% ===== COLUMN 2 =====
+\begin{column}{\colwidth}
+
+  \begin{alertblock}{Generalisation to Arbitrary $\ell$}
+    \textbf{This thesis generalizes Zhang's classifications to arbitrary $\ell \geq 2$.}
+
+    \textbf{Theorem ($m+1$ case):}\; $\norml{n} = m+1$ if and only if $n = \ell^{m+1}$ or $n = \ell^m + \ell^t$ for some $1 \leq t < m$.
+    \vspace{0.5em}
+
+    \textbf{Theorem ($m+2$ case for $\ell \geq 3$):}\; $\norml{n} = m+2$ iff $n$ is one of the following forms:
+    \begin{itemize}
+      \item[(A)] Digit-sum-three form: $\ell^m + \ell^u + \ell^v$ for $m>u>v\geq 1$
+      \item[(B)] Balanced four-term: $\ell^{m_1}{+}\ell^{m_2}{+}\ell^{m_3}{+}\ell^{m_4}$ with $m_1{+}m_4{=}m_2{+}m_3$
+      \item[(C)] Coefficient form: $c \cdot \ell^m + d \cdot \ell^u$ for $2 \leq c,d \leq \ell{-}1$ (only for $\ell \geq 5$)
+      \item[(D)] Special $\ell=3$ form: $3 \cdot \ell^m$
+      \item[(E)] Special $\ell=3$ form: $2 \cdot \ell^m + \ell^u$
+    \end{itemize}
+
+    \textbf{Key difference from $\ell=2$:} Forms (c) and (d) from Zhang's classification \textbf{do not survive} for $\ell \geq 3$. Instead, \textbf{coefficient forms} (C), (D), (E) appear.
+  \end{alertblock}
+
+  \begin{alertblock}{Classification for $m+3$ Case}
+    \textbf{Computationally verified classification for $\ell=2,3,4,5$:}
+
+    For $n \in \lZ$ with $\ell^m < n \leq \ell^{m+1}$, $\norml{n} = m+3$ falls into families:
+
+    {\color{formblue}\textbf{Distinct-power families}}
+    \begin{itemize}
+      \item[{\color{formblue}(D-1)}] $\ell$-power sum with five distinct exponents
+      \item[{\color{formblue}(D-2)}] $\ell$-power sum with $\geq 6$ distinct exponents
+      \item[{\color{formblue}(D-3)}] $\ell$ plus three-term sum with distinct exponents $>1$
+      \item[{\color{formblue}(D-4)}] $\ell$ plus four-term sum with distinct exponents $>1$
+      \item[{\color{formblue}(D-8)}] Four-term sum (no $\ell^1$, no $\ell^0$)
+    \end{itemize}
+
+    {\color{formgreen}\textbf{Repeated-power families ($\ell \geq 3$)}}
+    \begin{itemize}
+      \item[{\color{formgreen}(R-1)}] Four-term sum with one repeated exponent
+      \item[{\color{formgreen}(R-2)}] Five-term sum with at least one repeated exponent
+      \item[{\color{formgreen}(R-3)}] $\geq 6$-term sum with at least one repeated exponent
+      \item[{\color{formgreen}(R-4)}] $\ell$ plus three-term sum with repeated exponent
+      \item[{\color{formgreen}(R-5)}] $\ell$ plus four-term sum with repeated exponent
+      \item[{\color{formgreen}(R-7)}] Only $\ell^1$s (e.g., $4\ell$ for $\ell \geq 5$)
+      \item[{\color{formgreen}(R-8)}] One other power plus several copies of $\ell^1$
+      \item[{\color{formgreen}(R-9)}] Two-power tail plus several copies of $\ell^1$
+    \end{itemize}
+
+    \textbf{Verification:} 100\% coverage on tested ranges ($N=3000$ for $\ell=3,4,5$)
+  \end{alertblock}
+
+  \begin{block}{Family Distribution for $m+3$ ($\ell=3,4,5$)}
+    \centering
+    \small
+    \begin{tabular}{lrrr}
+      \toprule
+      Family & $\ell=3$ & $\ell=4$ & $\ell=5$ \\
+      \midrule
+      D-1 & 1 & --- & --- \\
+      D-3 & 19 & 4 & 1 \\
+      D-4 & 5 & 1 & --- \\
+      D-8 & 5 & --- & --- \\
+      R-1 & 29 & 19 & 7 \\
+      R-2 & 27 & 9 & 7 \\
+      R-3 & 40 & 19 & 13 \\
+      R-4 & 24 & 15 & 9 \\
+      R-5 & 25 & 8 & 8 \\
+      R-7 & --- & --- & 1 \\
+      R-8 & --- & 4 & 3 \\
+      R-9 & 20 & 10 & 6 \\
+      \midrule
+      Total $m+3$ & 195 & 89 & 55 \\
+      Coverage & 100\% & 100\% & 100\% \\
+      \bottomrule
+    \end{tabular}
+  \end{block}
+
+\end{column}
+\separatorcolumn
+
+%% ===== COLUMN 3 =====
+\begin{column}{\colwidth}
+
+  \begin{block}{Algorithmic Implementation}
+    \textbf{He's $O(N \log^2 N)$ all-targets algorithm:}
+
+    \textbf{Key innovations:}
+    \begin{itemize}
+      \item Batched factoring via sieve: $O(N \log N)$
+      \item Multiplication: push $f(i)+f(j) \to f(i \cdot j)$ for all $j$
+      \item Addition: online $(\min,+)$-convolution via divide-and-conquer
+      \item Combined: $O(N \log^2 N)$ total
+    \end{itemize}
+
+    \textbf{Extension to $\ell$-complexity:}
+    \begin{itemize}
+      \item Index remapping: work over slot indices $k$ for $n = k\ell$
+      \item Multiplication: divisors of $k/\ell$ instead of $k$
+      \item Time: $O(M \log^2 M)$ where $M = N/\ell$
+      \item Larger $\ell$ $\Rightarrow$ fewer slots $\Rightarrow$ faster
+    \end{itemize}
+
+    \textbf{Performance:}
+    \begin{itemize}
+      \item Generated tables for $\ell \in \{2,3,4,5,6,7,8,9,13,33,133\}$ up to $N=2\times10^5$
+      \item Extended to $N=10^6$ for $\ell \in \{3,4,5,6\}$
+      \item Verified correctness against OEIS A005245
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{Contributions}
+    \textbf{Theoretical:}
+    \begin{itemize}
+      \item Complete $m+1$ classification for arbitrary $\ell \geq 2$
+      \item $m+2$ classification for $\ell \geq 3$ (5 families A-E)
+      \item Computationally verified $m+3$ classification for $\ell=2,3,4,5$
+      \item Identified distinct-power and repeated-power families
+    \end{itemize}
+
+    \textbf{Algorithmic:}
+    \begin{itemize}
+      \item Implementation of He's $O(N \log^2 N)$ algorithm
+      \item Adaptation to $\ell$-complexity
+      \item Complexity tables for 11 values of $\ell$
+      \item Verification scripts for all classification theorems
+    \end{itemize}
+
+    \textbf{Data:}
+    \begin{itemize}
+      \item All tables in \texttt{data/dumps/}
+      \item Verification scripts in \texttt{scripts/verification/}
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{Subtraction Variant}
+    \textbf{Definition:} $\|n\|^-$ allows subtraction alongside addition and multiplication
+    $$\|1\|^-=1,\qquad \|n\|^-=\min_{\substack{a,b\in\mathbb Z^+\\a+b=n,\,a-b=n,\,b-a=n,\,\text{or }ab=n}}\bigl\{\|a\|^-+\|b\|^-\bigr\}$$
+
+    \textbf{Algorithm adaptation:} The all-targets algorithm extends naturally by considering both $f^-[i]=f^-[j]+f^-[i-j]$ and $f^-[i]=f^-[j]+f^-[j-i]$.
+
+    \textbf{Known results (Iraids \& Smotrovs):}
+    \begin{itemize}
+      \item Gap $\|n\|-\|n\|^-$ appears unbounded
+      \item Subtraction helps for Mersenne-like numbers $2^a-1$
+      \item Subtraction helps for primes via $n = k \cdot m \pm 1$
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{References}
+    \small
+    \begin{enumerate}\setlength\itemsep{0.1em}
+      \item P.\ Zhang, \textit{The 2-complexity of even positive integers}, Integers \textbf{24} (2024), arXiv:2411.19364.
+      \item Q.\ He, \textit{Improved algorithms for integer complexity}, SOSA (2024), arXiv:2308.10301.
+      \item J.\ Arias de Reyna, \textit{Complexity of natural numbers}, Integers \textbf{24} (2024), arXiv:2402.08285.
+    \end{enumerate}
+  \end{block}
+
+\end{column}
+\separatorcolumn
+
+\end{columns}
+\end{frame}
+\end{document}

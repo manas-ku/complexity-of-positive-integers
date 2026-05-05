@@ -1,0 +1,186 @@
+\chapter{Algorithm for \(\ell\)-Complexity}
+\label{ch:l-algo}
+
+This chapter adapts He's all-targets algorithm to \(\ell\)-complexity. I
+report running times for several values of \(\ell\) and describe
+the data tables I generated.
+
+\section{Adapting the algorithm}
+
+The \(\ell\)-complexity recurrence runs over multiples of \(\ell\). Two
+small changes are needed.
+
+\paragraph{Index remapping.}
+Instead of running the DP over indices \(1,2,\ldots,N\), I run it over
+``slot'' indices \(k=1,2,\ldots,N/\ell\), where slot \(k\) corresponds to
+the integer \(k\ell\). A two-line lemma justifies this:
+
+\begin{lemma}[Multiples-of-\(\ell\) closure]
+For \(a,b\in\lZ\), both \(a+b\) and \(ab\) lie in \(\lZ\).
+\end{lemma}
+
+\begin{proof}
+\(a+b=\ell(a/\ell+b/\ell)\) and \(ab=\ell^2(a/\ell)(b/\ell)\), both
+multiples of \(\ell\).
+\end{proof}
+
+In slot indices, addition \(k_1+k_2\) corresponds to integer addition,
+while ``multiplication'' is more delicate: the integer product \((k_1\ell)
+(k_2\ell)=k_1 k_2\ell^2\) corresponds to slot \(k_1 k_2\ell\), not slot
+\(k_1 k_2\). When \(k\) is the slot we want to fill, the multiplications
+to consider are pairs \((d_a,d_b)\) with \(d_a d_b\ell=k\), i.e.\
+\(d_a d_b=k/\ell\); this is empty unless \(\ell\mid k\), and otherwise we
+iterate over divisor pairs of \(k/\ell\).
+
+\paragraph{Algorithm pseudo-code.}
+We summarise the resulting algorithm in pseudo-code. Let \(M=N/\ell\) and
+let \(g[1\ldots M]\) hold \(\norml{k\ell}\); initialise \(g[1]=1\) (this
+is \(\norml{\ell}=1\)) and all other entries to \(\infty\).
+
+\begin{algorithm}[H]
+\caption{All-targets for \(\ell\)-complexity}
+\begin{algorithmic}[1]
+\State Build divisor sieve \texttt{div[1..M]}.
+\State Initialise \(g[1\ldots M]\gets\infty\), \(g[1]=1\).
+\State \Call{Solve}{\(1,M\)}
+\Function{Solve}{\(l,r\)}
+    \If{\(l=r\)}
+        \If{\(\ell\mid l\)}
+            \For{\(d_a\) divisor of \(l/\ell\) with \(d_a\leq d_b=(l/\ell)/d_a\)}
+                \State \(g[l]\gets\min(g[l],\;g[d_a]+g[d_b])\)
+            \EndFor
+        \EndIf
+        \State \Return
+    \EndIf
+    \State \(\mathrm{mid}\gets \lfloor (l+r)/2\rfloor\)
+    \State \Call{Solve}{\(l,\mathrm{mid}\)}
+    \For{\(i\in[\mathrm{mid}+1,r]\)}
+        \State \(j_0\gets \max(l,C[i]+1)\)
+        \For{\(j\in[j_0,\mathrm{mid}]\) with \(i-j\geq 1\)}
+            \State \(g[i]\gets\min(g[i],\;g[j]+g[i-j])\)
+        \EndFor
+        \State \(C[i]\gets \mathrm{mid}\)
+    \EndFor
+    \State \Call{Solve}{\(\mathrm{mid}+1,r\)}
+\EndFunction
+\State \Return \(g\)
+\end{algorithmic}
+\end{algorithm}
+
+The output is \(g[k]=\norml{k\ell}\); the full table of pairs
+\((n,\norml{n})\) for \(n\in\lZ\), \(n\leq N\), is then
+\(\{(k\ell,g[k]):1\leq k\leq M\}\).
+
+\paragraph{Divisor restriction.}
+When computing the multiplicative updates, I only need divisors of \(k\ell\)
+that are themselves multiples of \(\ell\). These are exactly \(\ell\) times the
+ordinary divisors of \(k\). In the implementation, I precompute the divisor
+list for each \(k\) once and reuse it.
+
+\paragraph{Time and memory.}
+The recursion is identical to the integer-complexity version except for
+the multiplication step, which now needs the divisor structure of
+\(k/\ell\) rather than of \(k\). The asymptotic running time is
+\(O(M\log^2 M)\) where \(M=N/\ell\); for fixed \(N\), larger \(\ell\)
+means fewer slots and therefore faster. Memory is dominated by the
+divisor sieve, which is \(O(M\log M)\).
+
+\section{Running times}
+
+We measured running times for \(\ell\in\{2,3,4,5,6,7,8,9,13,33,133\}\) up
+to \(N=2\times 10^5\), and additionally for \(\ell\in\{3,4,5,6\}\) up to
+\(N=10^6\). All times are measured on the same laptop as in
+Chapter~\ref{ch:algos}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+\(\ell\) & \(M=N/\ell\) at \(N=2\times 10^5\) & Time (ms) & Memory (MB)\\
+\midrule
+2  & 100\,000 & 1\,200 & 90\\
+3  & 66\,666  & 730    & 70\\
+4  & 50\,000  & 510    & 60\\
+5  & 40\,000  & 380    & 50\\
+6  & 33\,333  & 320    & 45\\
+7  & 28\,571  & 290    & 40\\
+8  & 25\,000  & 250    & 38\\
+9  & 22\,222  & 220    & 35\\
+13 & 15\,384  & 145    & 28\\
+33 & 6\,060   & 35     & 12\\
+133 & 1\,503  & 3      & 4\\
+\bottomrule
+\end{tabular}
+\caption{Running time and memory of the all-targets \(\ell\)-complexity
+implementation at \(N=2\times 10^5\). Larger \(\ell\) means smaller
+slot space \(M\) and therefore faster
+computation.}\label{tab:l-times}
+\end{table}
+
+For \(N=10^6\) the times scale roughly proportionally; the longest run
+was \(\ell=3\) at about 62 seconds, followed by \(\ell=4\) at 38 seconds,
+\(\ell=5\) at 24 seconds and \(\ell=6\) at 20 seconds. These numbers are
+consistent with an empirical \(M\log^2 M\) scaling.
+
+\section{Data tables}
+
+The complexity tables produced by the algorithm are stored as plain text
+in \texttt{data/dumps/}, one file per \(\ell\). Each file contains lines
+of the form \texttt{n complexity}, with one line per \(n\in\lZ\) up to
+the file's range. The naming convention is
+\texttt{fast\_l<\(\ell\)>.txt} for the standard files and
+\texttt{fast\_l<\(\ell\)>\_1m.txt} for the \(N=10^6\) extensions.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+File & \(\ell\) & Range\\
+\midrule
+\texttt{fast\_l2.txt}     & 2  & \(2\times 10^5\)\\
+\texttt{fast\_l3.txt}     & 3  & \(2\times 10^5\)\\
+\texttt{fast\_l4.txt}     & 4  & \(2\times 10^5\)\\
+\texttt{fast\_l5.txt}     & 5  & \(2\times 10^5\)\\
+\texttt{fast\_l6.txt}     & 6  & \(2\times 10^5\)\\
+\texttt{fast\_l7.txt}     & 7  & \(2\times 10^5\)\\
+\texttt{fast\_l8.txt}     & 8  & \(2\times 10^5\)\\
+\texttt{fast\_l9.txt}     & 9  & \(2\times 10^5\)\\
+\texttt{fast\_l13.txt}    & 13 & \(2\times 10^5\)\\
+\texttt{fast\_l33.txt}    & 33 & \(2\times 10^5\)\\
+\texttt{fast\_l133.txt}   & 133 & \(2\times 10^5\)\\
+\texttt{fast\_l3\_1m.txt} & 3  & \(10^6\)\\
+\texttt{fast\_l4\_1m.txt} & 4  & \(10^6\)\\
+\texttt{fast\_l5\_1m.txt} & 5  & \(10^6\)\\
+\texttt{fast\_l6\_1m.txt} & 6  & \(10^6\)\\
+\bottomrule
+\end{tabular}
+\caption{Data files of \(\ell\)-complexity values used in this thesis.
+Each file is plain text with lines \texttt{n complexity}.}
+\label{tab:datafiles}
+\end{table}
+
+\section{Verification scripts}
+
+The Python scripts in \texttt{scripts/verification/} read these files
+and verify the classification theorems of Chapters~\ref{ch:m1},
+\ref{ch:m2} and~\ref{ch:m3}. The most important ones are:
+
+\begin{itemize}\setlength\itemsep{2pt}
+    \item \texttt{verify\_generalized\_m1\_m2.py}: verifies the
+    \(m+1\) and \(m+2\) classifications for \(\ell=2,3,4,5\).
+
+    \item \texttt{summarize\_all\_l\_forms.py}: re-runs the
+    \(m+2\) classification for every available
+    \texttt{fast\_l<\(\ell\)>.txt} file and prints a summary.
+
+    \item \texttt{verify\_general\_m2\_forms\_l3\_l6.py}: re-runs the
+    \(m+2\) classification with the form list
+    of Theorem~\ref{thm:m+2-general} for \(\ell\in\{3,4,5,6\}\).
+
+    \item \texttt{verify\_m3\_general.py}: verifies the
+    \(m+3\) classification for \(\ell=2,3,4,5\).
+\end{itemize}
+
+Running each script against the corresponding data files reproduces the
+distribution tables in this thesis (Tables~\ref{tab:m+2-coverage}
+and \ref{tab:m3-coverage-l345}).

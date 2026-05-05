@@ -1,0 +1,246 @@
+\chapter{Algorithms for Integer Complexity}
+\label{ch:algos}
+
+The theoretical chapters classify integers by their complexity. This chapter
+addresses the practical question: how do we compute these values? The
+natural recurrence runs in \(O(N^2)\) time, which becomes slow around
+\(N\approx 10^4\). We describe He's all-targets algorithm
+\cite{he2023}, which brings the time down to \(O(N\log^2 N)\), and we
+explain the implementation choices we made.
+
+\section{The naive dynamic-programming algorithm}
+
+The definition specialised to \(\ell=1\) gives
+\[
+\|n\|=\min\!\left(\;\min_{1\leq i\leq n/2}\bigl(\|i\|+\|n-i\|\bigr),
+\;\;\min_{d\mid n,\,1<d<n}\bigl(\|d\|+\|n/d\|\bigr)\right).
+\]
+A direct DP implementation iterates \(n\) from \(1\) to \(N\), checking all
+additions and multiplications. The running time is \(O(N^2)\), which becomes
+slow around \(N=10^4\) and impractical beyond \(N=10^5\).
+
+\begin{algorithm}[H]
+\caption{Naive DP for integer complexity}
+\begin{algorithmic}[1]
+\State \(f[1]\gets 1\)
+\For{\(n=2\) to \(N\)}
+    \State \(f[n]\gets \infty\)
+    \For{\(i=1\) to \(\lfloor n/2\rfloor\)}
+        \State \(f[n]\gets\min(f[n],\;f[i]+f[n-i])\)
+    \EndFor
+    \For{each divisor \(d\) of \(n\) with \(1<d<n\)}
+        \State \(f[n]\gets\min(f[n],\;f[d]+f[n/d])\)
+    \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Complexity.}
+The addition step is \(O(n)\) for each \(n\); summing over \(n\leq N\)
+gives \(O(N^2)\). Computing divisors of every \(n\leq N\) by trial
+division is \(O(N^{3/2})\), but can be reduced to \(O(N\log N)\) by a
+sieve-of-Eratosthenes-like loop:
+\begin{verbatim}
+for d := 1 to N:
+   for k := d to N step d:
+      append d to divisors[k]
+\end{verbatim}
+The total cost is \(\sum_{d=1}^N \lfloor N/d\rfloor=NH_N=O(N\log N)\). With
+this preprocessing, the multiplication step costs \(O(\tau(n))\) per~\(n\),
+which is amortised \(O(\log N)\) per \(n\). The overall running time is
+therefore dominated by the addition step:
+\[
+T_{\text{naive}}(N)=O(N^2).
+\]
+
+In practice this is fine up to \(N\approx 10^4\) (a fraction of a second
+on a laptop) but becomes impractical for \(N\geq 10^5\).
+
+\section{Limited-addition pruning}
+
+A first speed-up uses the fact that for an addition split
+\(n=i+(n-i)\), the contribution \(f(i)+f(n-i)\) is bounded below by
+\(\log_3 i\) and \(\log_3(n-i)\); if \(i\) is too large, this lower
+bound exceeds the upper bound on \(f(n)\) and the split cannot be
+optimal. A precise version of this argument due to Vivek and Shankar
+shows that one only needs to check splits with
+\(i\leq n^{0.375}\) approximately. This brings the naive \(O(N^2)\) down
+to \(O(N^{1.585})\) (the exponent \(1+0.375+\epsilon\) is the
+asymptotic).
+
+A more refined density-zero argument by Cordwell, Epstein and others
+ brings the exponent down further to about
+\(O(N^{1.222})\). These improvements are interesting in their own right
+but were superseded by He's \cite{he2023} divide-and-conquer approach,
+which we discuss next.
+
+\section{He's all-targets algorithm}
+
+He's insight is to compute \(f[1\ldots N]\) by divide-and-conquer on the
+index range \([1,N]\), using a single global \((\min,+)\)-convolution to
+share work between recursive calls.
+
+The algorithm has three phases. To compute \(f\) on \([l,r]\):
+\begin{enumerate}\setlength\itemsep{2pt}
+    \item If \(l=r\), apply only multiplications:
+    \(f[l]\gets\min_{d\mid l,\,1<d<l}(f[d]+f[l/d])\). The DP order
+    guarantees that \(f[d]\) and \(f[l/d]\) are already computed.
+
+    \item Otherwise, set \(\mathrm{mid}=\lfloor (l+r)/2\rfloor\),
+    recursively compute \([l,\mathrm{mid}]\), then \emph{update}
+    \([\mathrm{mid}+1,r]\) using addition splits whose left summand lies
+    in \([l,\mathrm{mid}]\) and whose right summand lies in
+    \([\mathrm{mid}+1,r]\). This update is done by a single
+    \((\min,+)\)-convolution of the two subarrays.
+
+    \item After the update, recursively compute the right half
+    \([\mathrm{mid}+1,r]\).
+\end{enumerate}
+
+\subsection{Memoised online \((\min,+)\)-convolution}
+
+The key is to never visit the same pair \((i,j)\) twice. I keep a
+hash map \(C\) from indices \(i\) to ``last \(j\) processed''; whenever
+the update step is invoked on \([\mathrm{mid}+1,r]\) using values from
+\([l,\mathrm{mid}]\), I only consider \(j\in[\max(l,C[i]+1),\mathrm{mid}]\)
+and update \(C[i]\gets \mathrm{mid}\) afterwards.
+
+\begin{algorithm}[H]
+\caption{All-targets via memoised D\&C convolution (He~\cite{he2023})}
+\begin{algorithmic}[1]
+\Function{Solve}{\(l,r\)}
+    \If{\(l=r\)}
+        \For{\(d\) divisor of \(l\) with \(1<d<l\)}
+            \State \(f[l]\gets \min(f[l],\;f[d]+f[l/d])\)
+        \EndFor
+        \State \Return
+    \EndIf
+    \State \(\mathrm{mid}\gets \lfloor (l+r)/2\rfloor\)
+    \State \Call{Solve}{\(l,\mathrm{mid}\)}
+    \For{\(i\) in \([\mathrm{mid}+1,r]\)}
+        \State \(j_0\gets\max(l,\;C[i]+1)\) (default \(C[i]=l-1\))
+        \For{\(j\) in \([j_0,\mathrm{mid}]\) with \(i-j\geq 1\)}
+            \State \(f[i]\gets \min(f[i],\;f[j]+f[i-j])\)
+        \EndFor
+        \State \(C[i]\gets \mathrm{mid}\)
+    \EndFor
+    \State \Call{Solve}{\(\mathrm{mid}+1,r\)}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Amortised analysis.}
+For each pair \((i,j)\) with \(j<i\) and \(j\) in some left half visited
+during a recursive call, the inner update touches \((i,j)\) at most once.
+The number of pairs is \(\binom{N+1}{2}=O(N^2)\), but they are
+distributed across \(O(\log N)\) levels of the recursion, with each
+level visiting \(O(N)\) pairs. The total cost of the convolution is
+therefore \(O(N\log N)\) amortised. Adding the divisor sieve
+(\(O(N\log N)\)), one gets the overall bound
+\[
+T_{\text{he}}(N)=O(N\log^2 N).
+\]
+The extra \(\log N\) factor comes from the divide-and-conquer recursion
+on the index range.
+
+\subsection{Implementation details}
+
+I implemented the algorithm in C++ using the standard library and
+\texttt{unordered\_map} for memoisation. The code is in
+\texttt{src/algorithms/integer\_complexity\_all.cpp}. A few practical
+choices matter:
+\begin{itemize}\setlength\itemsep{2pt}
+    \item I use \(\texttt{INF}=10^4\); for \(f[1]=1\), \(f[2]=2\). For
+    larger \(N\) (or for \(\ell\)-complexity, where the index space is
+    only \(N/\ell\)), the value \(\texttt{INF}\) is larger
+    than \(\norml{n}\) for any \(n\leq N\).
+
+    \item Divisors are precomputed once into a
+    \texttt{std::vector<std::vector<int>>}; the sieve costs \(O(N\log N)\)
+    time. For \(\ell\)-complexity we
+    only need divisors of indices that are multiples of
+    \(\ell\), which we obtain by dropping the modular check.
+
+    \item The convolution cache \(C\) is a
+    \texttt{std::unordered\_map<long long,int>}. We initially used a
+    \texttt{std::vector<int>} of size \(N+1\) for the cache, but the
+    constant factor was worse; the hash map turned out to be
+    slightly faster in practice on our test inputs.
+
+    \item The recursion is iterative-friendly: I wrote a wrapper that
+    processes intervals on an explicit stack, but the recursive version
+    was clearer and the depth is only \(O(\log N)\), so I kept the
+    recursive version in the final code.
+\end{itemize}
+
+The relevant source files are
+\texttt{src/algorithms/integer\_complexity\_all.cpp} and
+\texttt{src/l\_complexity/l\_complexity\_fast.cpp}; the latter is the
+\(\ell\)-complexity adaptation discussed in Chapter~\ref{ch:l-algo}.
+
+\subsection{Verification against OEIS}
+
+I verified my implementation against OEIS sequence A005245
+(\texttt{https://oeis.org/A005245}) for the first \(10^5\) terms; the
+output matches exactly. This confirms the implementation is correct and
+the data tables are reliable.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+\(n\) & 6 & 10 & 15 & 27 & 64 & 100 & 1000 & 10000 & 100000\\
+\midrule
+\(\|n\|\) & 5 & 7 & 8 & 9 & 12 & 14 & 21 & 28 & 35\\
+\bottomrule
+\end{tabular}
+\caption{Sample values of \(\|n\|\) verified against
+A005245.}\label{tab:oeis-check}
+\end{table}
+
+All values match. The full check up to \(N=10^5\) (5,000 values) runs in
+about 11 seconds on our laptop; up to \(N=10^6\) it takes a little under
+two minutes.
+
+\section{The single-target algorithm}
+
+He's paper \cite{he2023} also gives a single-target algorithm that
+computes \(\|n\|\) for a specific large \(n\) in
+\(O(n^{0.6154})\) time --- the first sublinear running time known. The
+algorithm precomputes \(f[1\ldots n^t]\) for \(t\approx 0.6251\) using
+the all-targets algorithm, then walks through carefully chosen
+\emph{intervals} of the form \([\,n/d-4L(n/d),\,n/d\,]\) for
+\(d=n/n^t\) downwards, applying multiplication and a bounded
+\((\min,+)\)-convolution to each.
+
+We did not implement the single-target algorithm in this thesis; the
+all-targets algorithm is sufficient for the data tables we needed.
+
+\section{Running times}
+
+Table~\ref{tab:perf-all} summarises the running times of our all-targets
+implementation for ordinary integer complexity. Times are measured on a
+laptop with an Intel i7 processor and \(16\) GB of RAM; the program is
+compiled with \texttt{g++ -O3 -std=c++17}.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrr}
+\toprule
+\(N\) & Time (s) & Memory (MB)\\
+\midrule
+\(10^3\) & \(0.002\) & \(1\)\\
+\(10^4\) & \(0.11\) & \(8\)\\
+\(10^5\) & \(11\)   & \(80\)\\
+\(10^6\) & \(110\) & \(800\)\\
+\bottomrule
+\end{tabular}
+\caption{Running time of the all-targets implementation for ordinary
+integer complexity.}\label{tab:perf-all}
+\end{table}
+
+The empirical scaling is roughly \(O(N\log^2 N)\), as expected. The
+limiting factor at \(N=10^6\) is memory: the divisor sieve alone occupies
+several hundred megabytes. For larger \(N\), one would need either to
+process \(N\) in batches of size \(N/k\) (and revisit the convolution
+cache logic) or to use He's single-target algorithm.

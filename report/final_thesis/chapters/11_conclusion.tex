@@ -1,0 +1,57 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+This thesis studied integer complexity from three angles: the classical
+complexity \(\|n\|\), the \(\ell\)-complexity \(\norml{n}\) introduced by
+Zhang \cite{zhang2024}, and the subtraction variant \(\|n\|^-\). The main
+work focused on classification theorems for \(\norml{n}\), supported by an
+implementation of He's all-targets algorithm \cite{he2023} and its
+adaptation to general \(\ell\).
+
+\section{Summary of contributions}
+
+The main contributions are:
+
+\paragraph{Theoretical.}
+\begin{itemize}\setlength\itemsep{2pt}
+    \item A complete \emph{\(m+1\) classification} for arbitrary
+    \(\ell\geq 2\) (Theorem~\ref{thm:m+1-general}). The proof generalises
+    Zhang's argument.
+
+    \item A classification for the \(m+2\) case, valid for arbitrary
+    \(\ell\geq 3\) (Theorem~\ref{thm:m+2-general}). The classification
+    has five families (A)--(E). Families (A) and (B) appear for every
+    \(\ell\), while (C) appears only for \(\ell\geq 5\), and (D), (E) appear
+    only for \(\ell=3\).
+
+    \item A classification for the \(m+3\) case for
+    \(\ell=2,3,4,5\) (Section~\ref{sec:m3-general}). The list covers all
+    \(m+3\) values found in the ranges we tested.
+\end{itemize}
+
+\paragraph{Algorithmic.}
+\begin{itemize}\setlength\itemsep{2pt}
+    \item An implementation of He's \(O(N\log^2 N)\) all-targets algorithm
+    in C++ (\texttt{src/algorithms/integer\_complexity\_all.cpp}),
+    verified against OEIS A005245.
+
+    \item An adaptation of the algorithm to \(\ell\)-complexity
+    (\texttt{src/l\_complexity/l\_complexity\_fast.cpp}). For
+    \(\ell\geq 3\) the slot-based implementation runs faster than the
+    \(\ell=2\) reference (cf.\ Table~\ref{tab:l-times}).
+
+    \item Complexity tables for
+    \(\ell\in\{2,3,4,5,6,7,8,9,13,33,133\}\) up to \(N=2\times 10^5\),
+    with extensions to \(N=10^6\) for \(\ell\in\{3,4,5,6\}\). All tables
+    are in \texttt{data/dumps/} and the verification scripts in
+    \texttt{scripts/verification/} reproduce the classification results.
+\end{itemize}
+
+\section{Concluding remarks}
+
+The integer complexity problem is easy to state and hard to solve. Zhang's
+introduction of \(\norml{n}\) for \(\ell\geq 2\) does not solve the
+well-known open problems, but it gives a family of slightly easier problems
+whose classifications shed light on the structure of \(\|n\|\) itself.
+The work in this thesis is one step along that road, and I hope the
+classifications and data produced here will be useful for subsequent work.

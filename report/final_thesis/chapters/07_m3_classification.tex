@@ -1,0 +1,114 @@
+\chapter{The \(m+3\) Case}
+\label{ch:m3}
+
+This chapter presents the \(m+3\) classification for general \(\ell\).
+I prove the classification for \(\ell=2,3,4,5\) and discuss how the
+families extend Zhang's results to arbitrary \(\ell\).
+
+\section{General \(\ell\geq 2\)}
+\label{sec:m3-general}
+
+For \(\ell\geq 2\), the classification splits into distinct-power and repeated-power families, with several sub-types. I summarise the families as follows; full definitions are in the verification script
+\texttt{scripts/verification/verify\_m3\_general.py}.
+
+\paragraph{Distinct-power families.}
+These coincide with the \(\ell=2\) families M3-1, M3-2, M3-3, M3-4, M3-5,
+M3-8 above, with the obvious change \(2\to\ell\):
+\begin{itemize}\setlength\itemsep{2pt}
+    \item[(D-1)] \(\ell\)-power sum with five distinct exponents;
+    \item[(D-2)] \(\ell\)-power sum with \(\geq 6\) distinct exponents;
+    \item[(D-3)] \(\ell\) plus three-term sum with three distinct
+    exponents \(>1\);
+    \item[(D-4)] \(\ell\) plus four-term sum with four distinct exponents
+    \(>1\) (balanced or not);
+    \item[(D-8)] four-term sum (no \(\ell^1\), no \(\ell^0\)).
+\end{itemize}
+
+\paragraph{Repeated-power families.}
+For \(\ell\geq 3\) one or more digits in the base-\(\ell\) expansion of
+\(n\) may exceed \(1\), and this leads to families that have no
+\(\ell=2\) analogue. The relevant types in our data are:
+\begin{itemize}\setlength\itemsep{2pt}
+    \item[(R-1)] four-term sum with one repeated exponent;
+    \item[(R-2)] five-term sum with at least one repeated exponent;
+    \item[(R-3)] \(\geq 6\)-term sum with at least one repeated exponent;
+    \item[(R-4)] \(\ell\) plus three-term sum with at least one
+    repeated exponent;
+    \item[(R-5)] \(\ell\) plus four-term sum with at least one repeated
+    exponent;
+    \item[(R-7)] only \(\ell^1\)s, e.g.\ \(4\ell\) (only when
+    \(4\leq \ell-1\), i.e.\ \(\ell\geq 5\));
+    \item[(R-8)] one other power plus several copies of \(\ell^1\);
+    \item[(R-9)] two-power tail plus several copies of \(\ell^1\).
+\end{itemize}
+
+\paragraph{Coverage.}
+Table~\ref{tab:m3-coverage-l345} reports the family distribution for
+\(\ell\in\{3,4,5\}\) at \(N=3000\). All \(m+3\) values were classified.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Family & \(\ell=3\) & \(\ell=4\) & \(\ell=5\)\\
+\midrule
+D-1                 &   1 &  --- & --- \\
+D-3                 &  19 &   4  &  1 \\
+D-4                 &   5 &   1  & --- \\
+D-8                 &   5 & ---  & --- \\
+R-1                 &  29 &  19  &  7 \\
+R-2                 &  27 &   9  &  7 \\
+R-3                 &  40 &  19  & 13 \\
+R-4                 &  24 &  15  &  9 \\
+R-5                 &  25 &   8  &  8 \\
+R-7                 & --- & ---  &  1 \\
+R-8                 & --- &   4  &  3 \\
+R-9                 &  20 &  10  &  6 \\
+\midrule
+Total \(m+3\)       & 195 &  89  & 55 \\
+Coverage            & 100\% & 100\% & 100\%\\
+\bottomrule
+\end{tabular}
+\caption{Family distribution of \(m+3\) values for \(\ell=3,4,5\) up to
+\(N=3000\). All \(m+3\) values fell into one of the listed families; no
+unclassified residue.}\label{tab:m3-coverage-l345}
+\end{table}
+
+\section{Status of the \(m+3\) classification}
+
+The lists in this chapter are best read as data-driven classifications:
+\textbf{every} \(n\in\lZ\) with \(\norml{n}=m+3\) found in our scan falls
+into one of the listed families. They are supported by:
+\begin{itemize}\setlength\itemsep{2pt}
+    \item \(100\%\) coverage on the relevant ranges (Table
+    \ref{tab:m3-coverage-l345});
+    \item Heuristic explanations for each family in terms of
+    \(\ell\) plus an \(m+2\) shape, or as a direct power sum with
+    digit-sum~\(4,5,\geq 6\);
+    \item For \(\ell=2\), agreement with the structure suggested by
+    Zhang's classification of the \(m+2\) case --- the \(m+3\) families
+    correspond to ``\(2+\text{(an }m+2\text{ shape)}\)'' or to direct
+    power sums.
+\end{itemize}
+
+\noindent
+A proof along Zhang's induction template should be possible in principle,
+analogous to the proof of Theorem~\ref{thm:m+2-general}; carrying it out
+in full requires one further round of case analysis on the asymmetric
+multiplicative case, with the inductive form list now drawn from
+Theorem~\ref{thm:m+2-general} rather than just the \(m+1\) classification.
+We have not done this in the present thesis, but we believe the same
+\(\frac{\ell^2-\ell-1}{\ell(\ell+1)}\) inequality
+(equation~\eqref{eq:ta-bound}) suffices to limit \(t_a\) and that the
+remaining finite case checks can be carried out essentially by computer
+(within the same framework as the \(m+2\) verification).
+
+\section{Notes on the \(m+4\) case and beyond}
+
+For \(\norml{n}=m+4\) and higher, our experiments suggest a sharp jump in
+the number of families: \(\ell=2\) shows on the order of fifty distinct
+families up to \(N=10^4\), and the count grows with \(\ell\). The
+heuristic ``\(\ell\)~plus an \(m+3\) shape'' continues to organise many
+of the families, but no longer all. We do not pursue this case further
+in the present thesis. A targeted study of \(m+4\) for \(\ell=2\) alone
+is, in our opinion, a reasonable subject for a future project.

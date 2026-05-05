@@ -1,0 +1,142 @@
+\chapter{Background and Literature}
+\label{ch:lit}
+
+The integer complexity problem is about seventy years old. The literature
+splits into two directions: theoretical work on bounds and structure, and
+algorithmic work on computing values. These two directions interact:
+better bounds speed up algorithms, and better algorithms generate data for
+new conjectures. This chapter surveys both, emphasizing what I use later.
+
+\section{Historical background and elementary bounds}
+
+The function \(\|n\|\) was first studied by Mahler and Popken (1953) and
+popularised by Guy in his column and in \emph{Unsolved Problems in Number
+Theory} (Problem F26).
+
+\paragraph{Logarithmic bounds.}
+The function \(\|n\|\) grows like \(\log n\). Selfridge proved the lower
+bound \(\|n\|\geq \log_3 n\): \(k\) copies of \(1\) can produce at most \(3^k\)
+under \(+\) and \(\times\). For an upper bound, writing \(n\) in binary gives
+\(\|n\|\leq 3\log_2 n\). Altman sharpened this to \(\|n\|\leq 4.125\log_3 n\) for
+all \(n\geq 2\). For almost all \(n\) (excluding a density-zero set), the
+bound improves to about \(3.6\log_3 n\).
+
+\paragraph{The conjectured exact growth.}
+The lower bound is attained at \(n=3^m\). Selfridge conjectured that
+\[
+\lim_{n\to\infty}\frac{\|n\|}{\log_3 n}=3.
+\]
+Guy's stronger conjecture, supported by computation, is
+\[
+\|2^a 3^b\|=2a+3b
+\]
+for all \(a\geq 1\) and \(b\geq 0\).
+
+\paragraph{Powers of small primes.}
+The behaviour of \(\|n\|\) on powers of small primes is central to the
+field. Selfridge asked the following.
+
+\begin{conjecture}[Selfridge]\label{conj:selfridge}
+For every \(a\geq 1\), \(\|2^a\|=2a\).
+\end{conjecture}
+
+\noindent
+The conjecture is verified for very large \(a\) by computation, but no
+proof is known. The natural strengthening, also unproved, is
+
+\begin{conjecture}[Guy]\label{conj:23}
+For every \(a\geq 1\) and \(b\geq 0\), \(\|2^a 3^b\|=2a+3b\).
+\end{conjecture}
+
+\noindent
+Conjecture~\ref{conj:23} drives much of the activity in the area; many
+results on \(\|n\|\) can be read as ``the conjecture holds for all
+\(n\) except some explicit thin set''.
+
+\section{Structural results}
+
+Altman and Zelinsky introduced the \emph{defect} \(\delta(n)=\|n\|-3\log_3 n\).
+The defect is always non-negative (by Selfridge's lower bound) and is zero
+for numbers like \(3^m\) and \(2\cdot 3^m\). They showed that for any bound
+\(B\), the set \(\{n:\delta(n)\leq B\}\) has a rigid structure: it consists
+of finitely many ``bases'' multiplied by powers of \(3\). Altman later proved
+that the set of all defects is well-ordered (conjectured order type
+\(\omega^\omega\)). This work turned the area from curiosities into a coherent
+theory.
+
+Arias de Reyna's recent paper \cite{arias2024} surveys the area and lists
+conjectures on small infinite families, many of which have since been
+resolved.
+
+\section{Zhang's \(\ell\)-complexity}
+
+The classification programme becomes easier when we fix a base. Zhang's paper
+\cite{zhang2024} gives the following for \(\ell=2\):
+\begin{itemize}\setlength\itemsep{2pt}
+    \item Complete classification of \(n\in 2\mathbb Z^+\) with
+    \(\normtwo{n}=m+1\): powers of \(2\) and sums of two powers of \(2\).
+
+    \item Complete classification of \(n\in 2\mathbb Z^+\) with
+    \(\normtwo{n}=m+2\): exactly four families, two of which are ``gap forms''
+    that rely on the binary carry rule \(2^k+2^k=2^{k+1}\).
+
+    \item A proof that the \(m+3\) case for \(\ell=2\) has a finite
+    classification.
+\end{itemize}
+
+This classification has the form
+\[
+\normtwo{n}=m+2 \iff
+\text{$n$ is one of four base-\(2\) shapes,}
+\]
+which we extend to general \(\ell\) in Chapters~\ref{ch:m1}--\ref{ch:m3}.
+
+\section{Algorithmic results}
+
+Algorithmic progress has been steady. The straightforward dynamic-programming
+algorithm from the definition runs in \(O(N^2)\) time and works only up to
+about \(N=10^4\). Cordwell, Epstein and others brought this down to about
+\(O(N^{1.222})\) using a density-zero argument. These improvements are
+interesting, but He's \cite{he2023} divide-and-conquer approach, which we
+discuss next, superseded them.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Method} & \textbf{Time} & \textbf{Reference}\\
+\midrule
+Naive DP                       & \(O(N^2)\)              & folklore\\
+Limited-addition DP            & \(O(N^{1.585})\)        & Vivek--Shankar\\
+Density-based pruning          & \(O(N^{1.222})\)        & Cordwell et al.\\\
+D\&C + memoised \((\min,+)\)-conv. & \(O(N\log^2 N)\) & He \cite{he2023}\\
+\bottomrule
+\end{tabular}
+\caption{Time complexities for computing \(\|n\|\) for all
+\(n\leq N\).}\label{tab:algo-history}
+\end{table}
+
+\section{Subtraction}
+
+A natural variant allows subtraction alongside addition and multiplication.
+The corresponding function \(\|n\|^-\) was studied empirically by Iraids and
+Smotrovs, who computed it up to \(n\approx 10^7\). They observed that the
+gap \(\|n\|-\|n\|^-\) is bounded by small constants for the range they
+checked, but seems to grow without bound. The growth rate of the maximum
+of \(\|n\|^-\) is not well understood. We return to this in
+Chapter~\ref{ch:subtract}.
+
+\section{Key references}
+
+The papers we cite repeatedly are:
+
+\begin{itemize}\setlength\itemsep{2pt}
+    \item Zhang \cite{zhang2024}: the \(\ell\)-complexity definition and the
+    \(\ell=2\) classifications for \(m+1\) and \(m+2\).
+
+    \item He \cite{he2023}: the \(O(N\log^2 N)\) all-targets algorithm and
+    the \(O(n^{0.6154})\) single-target algorithm.
+
+    \item Arias de Reyna \cite{arias2024}: a recent survey of
+    classical complexity, with conjectures and tables.
+\end{itemize}

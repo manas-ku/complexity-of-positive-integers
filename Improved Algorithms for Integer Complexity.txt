@@ -1,0 +1,656 @@
+﻿Improved Algorithms for Integer Complexity
+Qizheng He∗1
+
+1Department of Computer Science, University of Illinois at Urbana-Champaign
+
+Abstract
+The integer complexity f(n) of a positive integer n is defined as the minimum number of 1’s
+
+needed to represent n, using additions, multiplications and parentheses. We present two simple
+and faster algorithms for computing the integer complexity:
+
+1) A near-optimal O(N polylog N)-time algorithm for computing the integer complexity of
+all n ≤ N , improving the previous O(N1.223) one [Cordwell et al., 2017].
+
+2) The first sublinear-time algorithm for computing the integer complexity of a single n, with
+running time O(n0.6154). The previous algorithms for computing a single f(n) require computing
+all f(1), . . . , f(n).
+
+1 Introduction
+The integer complexity f(n) of a positive integer n is a simple-looking problem in number theory
+with a long history. It is defined as the minimum number of 1’s needed to represent n, using basic
+arithmetic expressions that only include 1, additions, multiplications and parentheses. For example,
+f(6) = 5, since 6 = (1 + 1) · (1 + 1 + 1). Due to the simplicity of its description, this problem is a
+popular exercise in undergraduate algorithm courses.
+
+The problem of integer complexity was first implicitly posed by Mahler and Popken in 1953 [20],
+and then explicitly stated by Selfridge [18]. It was later popularized by Guy, who included this
+problem in his book “Unsolved Problems in Number Theory” [17]. Despite the simplicity of its
+problem definition, a considerable amount of papers has studied this problem from both number-
+theoretical and algorithmic perspectives (see OEIS A005245 [1] for a brief summary), yet the problem
+has not been satisfactorily solved.
+
+Number-theoretical results. On the number-theory side, mathematicians mainly work towards
+proving tighter asymptotic upper and lower bounds on the integer complexity.
+
+For the upper bound, let α denote sup f(n)
+n>1 log3 n , so that f(n) ≤ α log3 n holds for all n > 1.
+
+Guy [18] noted a trivial result f(n) ≤ 3 log2 n by writing n in base 2, so α ≤ 4.755. Surprisingly,
+this simple bound had not been improved for a long time, until Zelinsky proved a better upper
+bound α ≤ 4.676 [27], and then further improved to α ≤ 41 log55296 3 ≤ 4.125 [28].
+Lemma 1 ([28]). f(n) ≤ α log3 n for all positive integers n > 1, where α ≤ 4.125.
+
+∗qizheng6@illinois.edu.
+
+arXiv:2308.10301v2  [cs.DS]  13 Sep 2023
+
+
+
+People also studied upper bounds on the integer complexity for almost all numbers except for a
+set of density zero [18, 13, 24], and the current best bound is 3.620 log3 n by Cordwell et al. [11].
+Shriver [22] proved an upper bound 3.52 log3 n for numbers with logarithmic density one.
+
+For the lower bound, a simple result f(n) ≥ 3 log3 n is attributed to Selfridge [18], which is tight
+when n is a power of 3. Altman and Zelinsky studied integers whose complexity is close to this
+lower bound [4].
+
+For more related number-theoretic works, see [4, 5, 2, 3, 12].
+
+Algorithmic results. On the algorithms side, for computing the integer complexity f(n) of a
+single target n, it is a standard homework exercise in undergraduate courses to design a naive
+dynamic programming (DP){algorithm that runs in O(n2) time, using the recu}rrence
+
+f(n) = min min (f(i) + f(n − i)) , min (f(m) + f(n/m)) .
+1≤i≤n−1 m:m|n
+
+Namely, if the last evaluated operation for getting n has the form n = i + (n − i) using addition,
+then f(n) = f(i) + f(n − i). Otherwise if it has the form n = m · (n/m) using multiplication, then
+f(n) = f(m) + f(n/m).
+
+A key observation by Vivek and Shankar [23] is, for the addition case (which is the bottleneck
+of the DP algorithm), it suffices to only consider the indices 1 ≤ i ≤ L(n) ≜ nℓ for some constant
+exponent ℓ: if i is too large (w.l.o.g. assume i ≤ n − i), then the total integer complexity of the two
+parts f(i) + f(n − i) ≥ 3 log3 i + 3 log3(n − i) will be larger than the upper bound α log3 n on f(n),
+thus cannot be optimal. By solving the equation 3ℓ log3 n + 3 log3(n − nℓ) = α log3 n, and using the
+current best upper bound on α (Lemma 1), we get ℓ ≈ α/3 − 1 ≤ 0.3749. For the multiplication
+case, since the total number of factors of 1, . . . , n is only O(n log n), one can handle this case more
+efficiently, in only O(n log n) time. Combing this observation with the naive DP, they obtained an
+algorithm with running time O(nlog2 3) ≈ O(n1.585) [23], using the trivial value 4.755 for α available
+at that time. Two concurrent works [16, 14] used similar ideas and were superior to [23], but they
+did not analyze the running time of their algorithms.
+
+These algorithms were further improved by J. Arias de Reyna and J. Van de Lune [13], to
+running time O(n1.231). The key idea is it suffices to use the better upper bounds available for
+integers with density 1, and then handle the few exceptions, instead of using the upper bound
+α log3 n that holds for all n. Further improving on their idea, the current best algorithm by Cordwell
+et al. [11] runs in O(n1.223) time.
+
+We note that in order to compute f(N) for a single target N , all these algorithms also simulta-
+neously computed f(n) for all targets n ≤ N . For the all-targets version, there is still a significant
+gap between their superlinear running time and the trivial Ω(N) lower bound. In this paper, we
+close this gap by providing a near-linear time algorithm. On the other hand, we will design faster
+sublinear-time algorithms that specifically work for a single target.
+
+We remark that the two viewpoints, number-theoretic and algorithmic, are closely related. The
+process of designing faster algorithms benefit from the number-theoretic bounds; on the other
+hand, performing experiments using faster algorithms help for proposing, proving and disproving
+number-theoretic conjectures. For example, Iraids et al. [19] computed f(n) up to n ≤ 1012, and
+presented their experimental observations. For more related algorithmic and computational works,
+see [8, 6].
+
+Overview of our new algorithms. We mainly study the integer complexity problem from the
+algorithmic side, and present simple and faster algorithms for both the all-targets version and the
+
+2
+
+
+
+single-target version. In Sec. 2, we present a near-optimal Õ(n)1-time algorithm for computing f(n)
+for all n ≤ N , where the main idea is to use online (min, +)-convolution with bounded entries to
+handle the addition case. This approach is significantly different from the previous works, which
+all use number-theoretic bounds to limit the range in addition, but then handle the additions in a
+brute-force way. In Sec. 3, we present the first sublinear-time algorithm for computing a single f(n),
+where the key idea is to use a special recursion based on both the number-theoretic bounds for
+addition and observations on the special structure for multiplication, so that computing the current
+value only depends on a few previous values.
+
+2 Algorithm for All Targets
+Preliminaries. We first introduce some preliminary definitions and tools that will be useful later
+for our algorithms.
+Lemma 2 ((classical) convolution). The convolution of two arrays a[0, . . . , n1−1] and b[0, . . . , n2−1]
+is an array c[0, . . . , n1 +n2 −2], where c[i] = ∑i
+
+j=0 a[j] · b[i− j] (out-of-boundary elements are treated
+as 0).
+
+It is known that convolution can be computed in O((n1 + n2) log(n1 + n2)) time, by FFT.
+Lemma 3 (online convolution). The online convolution of two arrays a[0, . . . , n−1] and b[0, . . . , n−1]
+is the same as the convolution of a and b, but a[i + 1] and b[i + 1] are given in an online way,
+determined only after knowing the value of c[i] = ∑i
+
+j=0 a[j] · b[i − j]. Initially only a[0] and b[0] are
+known.
+
+Hoeven [25, 26] proved that online convolution can be computed in Õ(n) time, by recursively
+performing convolutions in a divide and conquer way.
+Lemma 4 ((min, +)-convolution with bounded entries). The (min, +)-convolution of two arrays
+a[0, . . . , n1 −1] and b[0, . . . , n2 −1] is an array c[0, . . . , n1 +n2 −2], where c[i] = mini
+
+j=0(a[j]+b[i−j])
+(out-of-boundary elements are treated as ∞).
+
+It is known that if all entries in a and b are non-negative integers bounded by u, then the
+(min, +)-convolution of a and b can be computed in Õ(nu) time.
+Proof. The algorithm is folklore, see e.g. [10]. The idea is by performing FFT on large numbers
+with Õ(u) bits.
+Lemma 5 (batched factoring). We can compute the list of factors Di for all integers i = 1, . . . , n
+in O(n log n) time.
+Proof. This is well-known, but for completeness we include a short proof here. We compute all lists
+of factors Di as follows. For i = 1, . . . , n, enumerat(e∑each m
+
+n )ultiple k = j · i of i (where 1 ≤ j ≤ ⌊n
+i ⌋),
+
+then add i to the list Dk. The running time is O n
+i=1 i = O(n log n).
+
+Main algorithm. Now we explain the key ideas to achieve near-linear time for computing f(n)
+for all n ≤ N . The DP formula for handling multiplications only takes O(∑N
+
+i=1 σ(i)) = O(N log N)
+overall time, where σ(i) denotes the number of factors of i.
+
+The current bottleneck is addition. Notice that if we only focus on additions, the DP formula
+f(n) = min1≤i≤n−1 (f(i) + f(n − i)) is actually an online (min, +)-convolution. Furthermore,
+f(n) = O(log n) by Lemma 1, so we are dealing with an online (min, +)-convolution with entries
+
+1The Õ notation hides polylogarithmic factors.
+
+3
+
+
+
+bounded by u = O(log n). Combing the techniques of Lemma 3 (which analogously also works for
+online (min, +)-convolutions) and Lemma 4 yield the result.
+
+A pseudocode of our all-targets algorithm is shown as follows:
+
+Algorithm 1 Algorithm for computing f(n) for all n ≤ N
+
+1: Precompute the list of factors Di for each integer i = 1, . . . , N .
+2: Initialize f(1) = 1 and f(2), . . . , f(N) = ∞.
+3: function func(l, r)
+4: if l = r then
+5: Update f(l) using multiplication: f(l) = min {f(l), mini∈D (f(i) + f(l/i))}.
+
+l
+
+6: Return
+7: Set m = (l + r)/2.
+8: func(l, m)
+9: Update f(m + 1), . . . , f(r), by computing the (min, +)-convolution [f ′(m + 1), . . . , f ′(r)] of
+
+[f(l), . . . , f(m)] and [f(1), . . . , f(min{r − l, m})] (appropriately truncated).
+10: func(m + 1, r)
+11: func(1, N)
+
+The correctness proof is similar to the one for Lemma 3, with a simple modification for handling
+the multiplications. For completeness we provide the details here.
+Proof. Suppose that for all n ≤ n0, f(n) is computed correctly after the function func(n, n)
+returns. We now prove that for n = n0 + 1, f(n) is also computed correctly after the function
+func(n, n) returns. If f(n) is obtained by multiplication (f(n) = f(i) + f(n/i), i > 1), then f(n)
+will be computed correctly when we execute line 5 of func(n, n), since f(i) and f(n/i) are both
+already computed correctly by the induction hypothesis. Otherwise if f(n) is obtained by addition
+(f(n) = f(i) + f(n − i), w.l.o.g. assume i ≤ n − i), then consider the LCA node func(l, r) of the
+two leaves func(n − i, n − i) and func(n, n) in the recursion tree. After performing func(l, m),
+both f(i) and f(n − i) are already computed correctly (since i ≤ n − i ≤ m < n ≤ r), and f(n)
+will be updated by f(i) + f(n − i) during the (min, +)-convolution (since l ≤ n − i ≤ m, and
+i ≤ n − (n − i) ≤ r − l).
+
+The running time of the algorithm (apart from line 5) satisfies the recurrence T (n) = 2T (n/2) +
+Õ(n), which solves to T (N) = Õ(N). Handling multiplications in line 5 takes overall Õ(N) time.
+Theorem 6. Given an integer N , there exists an algorithm that can compute f(n) for all n ≤ N
+in O(N polylog N) time.
+
+3 Algorithm for a Single Target
+To compute a single f(n), we note the algorithms in previous works actually compute f(n0) for all
+targets n0 ≤ n (e.g., the O(n2) naive DP, and [23, 16, 14, 13, 11]). Here we show that if one is only
+interested in computing a single f(n), then it is possible to spend only sublinear time.
+
+A special recursion. The idea is based on a special recursion as follows: say f(n) is obtained by
+addition as the last operation. Then we can decompose f(n) into f(i)+f(n− i), where 1 ≤ i ≤ L(n)
+(here L(n) = nℓ is an upper limit defined earlier, and ℓ = α/3 − 1), and f(n − i) is obtained by
+multiplication (if f(n) is obtained by adding multiple terms that sum to n, we let n− i be the largest
+
+4
+
+
+
+term. The observation of [23] guarantees that i ≤ L(n)). Let f ′(n) denote the integer complexity of
+n where the last operation is required to be a multiplication (the special case is f ′(1) = 1). Then we
+want to know the f ′ values in the range [n − L(n), n), in order to get the correct value for f(n − i).
+Those f ′ values recursively depend on the f values in intervals [(n − L(n))/d, n/d] for some integer
+d ≥ 2, when the f ′ values are obtained by multiplying d with another integer.
+
+The key observation is the length of such intervals we want to compute converges to at most
+2L(n): if we want to know the f values in [n/d1 −L(n), n/d1] for some integer d1, we only need the f ′
+
+values in [n/d1 − 2L(n), n/d1], which further depend on the f values in [(n/d1 − 2L(n))/d2, n/d1/d2]
+for all possible integer d2 ≥ 2. This is a subinterval of [n/d − L(n), n/d] where d = d1d2.
+
+We can now design our algorithm as follows. Let t be a parameter to be chosen later. First
+use the algorithm in Sec. 2 to precompute f(n t
+
+0) and f ′(n0) for all n0 ≤ n in Õ(nt) time. Then
+recursively compute the f values in all intervals of the form [n/d − L(n), n/d] for some integer
+d ≥ 1 (and f ′ values in all intervals of the form [n/d − 2L(n), n/d]). For large enough d such that
+n/d ≤ nt, we know that the f and f ′ values in the interval has already been precomputed. So we
+only need to compute n1−t such intervals.
+
+We note that recursions of similar forms have appeared earlier for solving other problems, e.g.,
+for unbounded knapsack and change-making [7, 9], although they only require one recursive call on
+d1 = 2, while ours are more involved, requiring several recursive branches.
+
+√For handling the multiplications, we can use Dixon’s method [15] for factoring an integer n in
+eO( log n log log n) = no(1) time, and then use the DP formula for multiplication.
+
+Running time analysis. Now we analyze the running time of our algorithm. After precomputing
+the f(n0) and f ′(n0) values for all n0 ≤ nt in Õ(nt) time, we need to compute the f and f ′ values
+in all intervals of the form [n/d − Θ(L(n)), n/d] where 1 ≤ d ≤ n1−t. To compute the f values
+within one interval [n/d − L(n), n/d] from f ′, we use Lemma 4 for (min, +)-convolution with entries
+bounded by O(log n), which takes Õ(L(n)) time. To compute the f ′ values within an interval
+[n/d − 2L(n), n/d] from f , for all i ∈ [n/d − 2L(n), n/d], we enumerate all factors d1 of i and use
+the DP formula for multiplication. Using the upper bound σ(i) = 2O(log i/ log log i) for the maximum
+number of factors of i, this step takes ∑
+
+O( i∈[n/d−2L(n),n/d] σ(i)) = L(n) · no(1) time.
+The total running time is Õ(nt + n1−t · L(n) · no(1)). Set t = α/6 to balance the terms, we get
+
+nα/6+o(1) total running time.
+Theorem 7. There exists an algorithm that can compute a single f(n) in O(nα/6+o(1)) ≤ O(n0.6875)
+time and space, where α = sup f(n)
+
+n>1 log3 n .
+
+Further improvements. To further improve the running time, the idea is to use a tighter bound
+L(n/d) for intervals with right endpoint n/d, instead of using the global upper bound L(n). A
+pseudocode of our improved single-target algorithm is shown in Alg. 2.
+
+If we want to know the f values in [n/d1 − c · L(n/d1), n/d1] for some integer d1 (where the
+constant c is to be determined), we need the f ′ values in [n/d1 − (c + 1) · L(n/d1), n/d1], which
+further depend on the f values in [(n/d1 − (c + 1) · L(n/d1))/d2, n/d1/d2] for all possible integer
+d2 ≥ 2. This is a subinterval of [n/d − c · L(n/d), n/d] where d = d1d2, using the inequality
+(c + 1) · (n/d1)ℓ/d2 ≤ c · (n/(d ℓ
+
+1d2)) , i.e., c + 1 ≤ c · d1−ℓ
+2 that holds for all d2 ≥ 2, if we set c = 3.
+
+The new total running time is 
+n
+
+(1) ∑1−t )
+Õ nt + no · (n/d)ℓ (
+
+= Õ nt + no(1) · nℓ · n(1−t)·(1−ℓ) .
+d=1
+
+5
+
+
+
+Algorithm 2 Algorithm for computing a single f(n)
+1: Let n0 = nt. Compute f(i) for all i ≤ n0, by Alg. 1.
+2: for d = n/n0, . . . , 1 do
+3: Set L0 = 4L(n/d).
+4: for i = n/d − L0, . . . , n/d do
+5: f(i) = min{f(i), minj:j|i(f(j) + f(i/j))}.
+6: Update f(n/d − L0), . . . , f(n/d), by computing the (min, +)-convolution of [f(n/d −
+
+L0), . . . , f(n/d)] and [f(1), . . . , f(L0)].
+7: Return f(n).
+
+Set t = 1
+2−ℓ to balance the terms, the total running time is n3/(9−α)+o(1).
+
+Theorem 8. There exists an algorithm that can compute a single f(n) in O(n3/(9−α)+o(1)) ≤
+O(n0.6154) time and space, where α = sup f(n)
+
+n>1 log3 n .
+It is not hard to slightly modify our algorithm, so that the stated bounds in Theorem 6 and
+
+Theorem 8 also hold when replacing α with α0, where α0 = lim sup f(n)
+n→∞ log3 n , so that f(n) ≤
+
+α0 log3 n holds for all but finitely many n.
+We remark that some ingredients in our algorithm look similar to Fuller’s algorithm as mentioned
+
+in [13], but the algorithm there is used to save space when computing all f(n). Our main contribution
+is to observe that this recursion is helpful for the single-target problem, requiring knowing only a
+few previous values in order to compute the current value, and present a nontrivial running time
+analysis for this simple recursive algorithm.
+
+As a side comment, although to achieve the best running time we require the (min, +)-convolution
+ideas from Sec. 2, even using the recursion idea alone is sufficient to obtain a non-trivial improvement
+to the previous methods.
+
+Experiments. We implemented our faster single-target algorithm, and performed experiments to
+search for counterexamples for several number-theoretical conjectures in a larger range. For more
+details, see Appendix A.
+
+4 Conclusion
+We conclude with a number of open problems:
+
+• Can one prove a tighter upper bound for integer complexity? It is still open that whether
+the constant coefficient α0 can be as small as 3 + ε. The running time of our single-target
+algorithm will be improved as long as one prove a better bound on α (or α0).
+
+• Can the integer complexity of n be computed in polylogarithmic time? Currently no hardness
+results are known for this problem.
+
+Acknowledgement. We thank Timothy M. Chan, Ruta Mehta and Sariel Har-Peled for their
+CS374 undergraduate courses: the integer complexity problem was used as teaching material on the
+topic of dynamic programming. We thank Harry Altman for helpful discussions.
+
+6
+
+
+
+References
+[1] The On-Line Encyclopedia of Integer Sequences. A005245, the (Mahler-Popken) complexity
+
+of n: minimal number of 1’s required to build n using + and ∗. https://oeis.org/A005245,
+2023.
+
+[2] Harry Altman. Integer complexity: Representing numbers of bounded defect. Theoretical
+Computer Science, 652:64–85, 2016.
+
+[3] Harry Altman. Integer complexity: the integer defect. Moscow Journal of Combinatorics and
+Number Theory, 8(3):193 – 217, 2019.
+
+[4] Harry Altman and Joshua Zelinsky. Numbers with integer complexity close to the lower bound.
+Integers, 12(6):1093–1125, 2012.
+
+[5] Harry J Altman. Integer complexity, addition chains, and well-ordering. PhD thesis, University
+of Michigan, 2014.
+
+[6] Harry J. Altman. Integer complexity: Algorithms and computational results. Integers, 18:A45,
+2018.
+
+[7] Kyriakos Axiotis and Christos Tzamos. Capacitated dynamic programming: Faster knapsack
+and graph algorithms. In Proceedings of the 46th International Colloquium on Automata,
+Languages, and Programming (ICALP), volume 132 of LIPIcs, pages 19:1–19:13, 2019.
+
+[8] Juris Čern, enoks, Jānis Iraids, Mārtin, š Opmanis, Rihards Opmanis, and Kārlis Podnieks. Integer
+complexity: Experimental and analytical results II. In International Workshop on Descriptional
+Complexity of Formal Systems, pages 58–69. Springer, 2015.
+
+[9] Timothy M. Chan and Qizheng He. More on change-making and related problems. J. Comput.
+Syst. Sci., 124:159–169, 2022.
+
+[10] Timothy M. Chan and Moshe Lewenstein. Clustered integer 3SUM via additive combinatorics.
+In Proceedings of the 47th Annual ACM Symposium on Theory of Computing (STOC), pages
+31–40. ACM, 2015.
+
+[11] Katherine Cordwell, Alyssa Epstein, Anand Hemmandy, Steven J. Miller, Eyvindur A. Palsson,
+Aaditya Sharma, Stefan Steinerberger, and Yen Nhi Truong Vu. On algorithms to calculate
+integer complexity. Integers, 19:A12, 2019.
+
+[12] J. Arias de Reyna. Complexity of natural numbers. arXiv preprint arXiv:2111.03345, 2021.
+[13] J Arias de Reyna and J Van de Lune. Algorithms for determining integer complexity. arXiv
+
+preprint arXiv:1404.2183, 2014.
+[14] J Arias de Reyna and J van de Lune. The question “how many 1’s are needed?” revisited.
+
+arXiv preprint arXiv:1404.1850, 2014.
+[15] John D Dixon. Asymptotically fast factorization of integers. Mathematics of computation,
+
+36(153):255–260, 1981.
+[16] Martin N. Fuller. C-program to compute A005245. https://oeis.org/A005245/a005245.c.
+
+txt, 2008.
+
+7
+
+
+
+[17] Richard Guy. Unsolved problems in number theory, volume 1. Springer Science & Business
+Media, 3rd edition, 2004.
+
+[18] Richard K Guy. Some suspiciously simple sequences. The American Mathematical Monthly,
+93(3):186–190, 1986.
+
+[19] Jānis Iraids, Kaspars Balodis, Juris Čern, enoks, Mārtin, š Opmanis, Rihards Opmanis, and Kārlis
+Podnieks. Integer complexity: experimental and analytical results. Scientific Papers University
+of Latvia, Computer Science and Information Technologies 787:153–179, 2012.
+
+[20] K Mahler and J Popken. On a maximum problem in arithmetic (dutch), nieuw arch.
+Wiskunde,(3), 1:1–15, 1953.
+
+[21] Daniel A Rawsthorne. How many 1’s are needed? Fibonacci Quart, 27(1):14–17, 1989.
+[22] Christopher E Shriver. An application of markov chain analysis to integer complexity. arXiv
+
+preprint arXiv:1511.07842, 2015.
+[23] V. Srinivas Vivek and B. R. Shankar. Integer complexity: breaking the Θ(n2) barrier. World
+
+Academy of Science, 41:690–691, 2008.
+[24] Stefan Steinerberger. A short note on integer complexity. Contributions to Discrete mathematics,
+
+9(1), 2014.
+[25] Joris van der Hoeven. Relax, but don’t be too lazy. J. Symb. Comput., 34(6):479–542, 2002.
+[26] Joris van der Hoeven. New algorithms for relaxed multiplication. J. Symb. Comput., 42(8):792–
+
+802, 2007.
+[27] Joshua Zelinsky. Revisiting the four fours. http://religionsetspolitics.blogspot.com/
+
+2009/08/revisiting-four-fours.html, 2009.
+[28] Joshua Zelinsky. Upper bounds on integer complexity. arXiv preprint arXiv:2211.02995, 2022.
+
+A Experiments
+With more efficient algorithms, one can search for counterexamples for number-theoretic conjectures
+in a larger range. The up-to-date largest scale experiment is by Iraids et al. [19, 8], who computed
+all f(n) up to n ≤ 1012, and presented their experimental observations.
+
+We note that single-target algorithms are advantageous when verifying specific conjectures that
+only involve a sparse set of numbers. Nevertheless, most previous works used all-targets algorithms
+to perform the experiments. Therefore, with our new sublinear-time single-target algorithm in
+Sec. 3, we are able to perform experiments in a scale more than 1019 times larger, simply on a
+laptop.
+
+We implemented our single-target algorithm in C++2. Some details are slightly modified for
+practical considerations (e.g., implementation of the 128-bit factoring algorithms, choosing the upper
+limit L(n) in an instance-dependent way, computing lower bounds on the integer complexities [3]
+for pruning, and using brute-force implementation of (min, +)-convolution instead of FFT-based),
+but the key idea of recursion remain the same.
+
+2The codes are available at https://github.com/hqztrue/integer_complexity.
+
+8
+
+
+
+A.1 Conjectures on the integer complexity of 2i, 2i3j5k and 2i + 1
+Rawsthorne [21, 17] posed the question that whether f(2i) = 2i for all i ≥ 1, which is viewed as one
+of the major open problems in this area [17, 19, 4, 14, 24, 8, 28]. For example, if this hypothesis is
+proved, then an immediate corollary is there exists a constant ε > 0 such that f(n) ≥ (3 + ε) log3 n
+for infinitely many n, and thus α0 ≥ 3 + ε. More generally, Iraids et al. [19] conjectured that
+f(2i3j5k) = 2i + 3j + 5k for all i, j, k with i + j + k > 0 and k ≤ 5, and Iraids verified this conjecture
+for all 2i3j5k ≤ 1012 (k ≤ 5).
+
+We searched for all integers 2i ≤ 2126 ≈ 1038, and all 2i3j5k ≤ 1036 (k ≤ 5). Unfortunately, no
+counterexample was found.
+
+Iraids et al. [19] conjectured that f(2i + 1) = 2i + 1 (except 3 and 9). We searched for all integers
+2i + 1 ≤ 2121 + 1 ≈ 3 · 1036, and no counterexample was found.
+
+A.2 Collapse of powers
+J. Arias de Reyna et al. [14] and Iraids et al. [19, 8] studied integers whose powers will collapse.
+We say n collapses at i, if i is the least integer such that f(ni) < i · f(n). (If such i does not exist,
+then we say n is resistant.) This concept generalizes the study of f(2i) in Appendix A.1. Finding
+resistant integers is helpful for proving lower bounds on the constant coefficient α0, since if n ̸= 3
+is resistant, then there exists infinitely many integers ni such that f(ni)
+
+log3(ni) = i·f(n)
+i log3 n = f(n)
+
+log3 n > 3.
+Currently, we only know the trivial bound α0 ≥ 3.
+
+Iraids et al. [19] checked the primes within 1000, and proved that most of them will collapse
+using the computational results, but there are still a few ones that are not known to collapse at all.
+Searching within a much larger range 1031, we found six more primes that will collapse, namely,
+733, 379, 739, 541, 577, and 811.
+f(7336) = 119 < 120 = 6 · f(733), since
+
+7336 = 155104303499468569 = (((((((((((((((((((1 + 1 + 1) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1)))
+· (((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1))) · ((((1 + 1 + 1) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1)) + 1)
+· (((1 + 1 + 1) · (1 + 1) + 1) · (1 + 1 + 1))) + 1) · (((1 + 1) · (1 + 1)) · (1 + 1 + 1) + 1)) · ((1 + 1 + 1)
+· (1 + 1) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1) + 1)
+· (((((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1)) + 1) · ((1 + 1 + 1) · (1 + 1 + 1))
++ 1)) · (((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1) + 1)) · ((1 + 1 + 1) · (1 + 1) + 1)) · (1 + 1 + 1))
+· (1 + 1 + 1)) · (1 + 1) + 1.
+
+f(3796) = 107 < 108 = 6 · f(379), since
+
+3796 = 2963706958323721 = ((((((((((((((((((1 + 1 + 1) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1)) + 1)
+· ((1 + 1 + 1) · (1 + 1)) + 1) · ((1 + 1 + 1) · (1 + 1 + 1))) · (((((1 + 1) · (1 + 1) + 1) · (1 + 1))
+· ((1 + 1 + 1) · (1 + 1)) + 1) · (((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1)))) · (1 + 1) + 1) · (1 + 1 + 1))
+· (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1) + 1) · ((((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1)) · ((1 + 1 + 1)
+· (1 + 1 + 1)) + 1)) · (((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1) + 1)) · ((1 + 1) · (1 + 1) + 1)) · (1 + 1 + 1))
+· (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1) + 1.
+
+9
+
+
+
+f(7396) = 119 < 120 = 6 · f(739), since
+
+7396 = 162879576091729561 = ((((((((((((((((((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1)) · (((1 + 1 + 1)
+· (1 + 1)) · (1 + 1 + 1))) · (((((1 + 1) · (1 + 1)) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1)) + 1) · ((1 + 1)
+· (1 + 1))) + 1) · ((((1 + 1 + 1) · (1 + 1 + 1)) · (((1 + 1) · (1 + 1)) · (1 + 1))) · (((1 + 1 + 1) · (1 + 1 + 1))
+· (((1 + 1) · (1 + 1)) · (1 + 1))) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1) + 1) · (1 + 1 + 1)) · (1 + 1)
++ 1) · (((1 + 1 + 1) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1)) + 1)) · (((1 + 1 + 1) · (1 + 1)) · ((1 + 1)
+· (1 + 1) + 1) + 1)) · ((1 + 1) · (1 + 1) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1)) · (1 + 1)
++ 1.
+
+f(5416) = 113 < 114 = 6 · f(541), since
+
+5416 = 25071688922457241 = ((((((((((((((((((((((((((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1))
+· (((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) + 1) · (((1 + 1 + 1) · (1 + 1) + 1) · ((1 + 1 + 1) · (1 + 1))) + 1)
+· ((((1 + 1 + 1) · (1 + 1)) · ((1 + 1 + 1) · (1 + 1))) · (((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1)) + 1))
+· (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1) + 1) · ((1 + 1) · (1 + 1)
++ 1)) · ((1 + 1) · (1 + 1) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1) + 1) · ((1 + 1)
+· (1 + 1) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1) + 1.
+
+f(57712) = 227 < 228 = 12 · f(577), since
+
+57712 = 1361788799550131972374553991985921 = (((((((((((((((((((((((((((((((1 + 1 + 1) · (1 + 1
++ 1)) · ((1 + 1 + 1) · (1 + 1 + 1)) + 1) · (((1 + 1 + 1) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1))) + 1)
+· (((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) + 1) · (((((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) · (((1 + 1) · (1
++ 1)) · ((1 + 1) · (1 + 1)))) · ((((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1))
++ 1) + 1)) · (1 + 1 + 1)) · (1 + 1)) · (1 + 1)) + 1) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1))
++ 1) · (((((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) · (((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) + 1) · (((1 + 1
++ 1) · (1 + 1)) · (1 + 1 + 1)) + 1)) · (((((((((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1
++ 1))) · ((((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1))) + 1) · (((1 + 1 + 1) · (1 + 1
++ 1)) · ((1 + 1 + 1) · (1 + 1))) + 1) · (((((1 + 1) · (1 + 1) + 1) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1)))
+· (((1 + 1 + 1) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1))) + 1)) · (1 + 1 + 1)) + 1)) · (((1 + 1 + 1) · (1
++ 1)) · (1 + 1 + 1) + 1)) · ((1 + 1 + 1) · (1 + 1) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1
++ 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) + 1).
+
+10
+
+
+
+f(8119) = 179 < 180 = 9 · f(811), since
+
+8119 = 151770612880318395249730891 = (((((((((((((((((((((((((((((((((((((1 + 1 + 1) · (1 + 1 + 1))
+· (1 + 1 + 1)) · (((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1))) · (((((1 + 1) · (1 + 1) + 1) · (1 + 1) + 1) · (1 + 1))
+· (((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1))) + 1) · ((((1 + 1) · (1 + 1)) · (1 + 1)) · ((1 + 1 + 1) · (1 + 1)))
++ 1) · ((((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) · ((1 + 1 + 1) · (1 + 1 + 1)) + 1)) · ((1 + 1) · (1 + 1) + 1))
+· (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1)) · (1 + 1))
+· (1 + 1)) + 1) · ((1 + 1) · (1 + 1) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1
++ 1)) · (1 + 1)) + 1) · ((((((1 + 1 + 1) · (1 + 1)) · (1 + 1 + 1)) · (((1 + 1) · (1 + 1) + 1) · (1 + 1 + 1))
++ 1) · (1 + 1)) · ((((1 + 1 + 1) · (1 + 1 + 1)) · (1 + 1 + 1)) · (((1 + 1) · (1 + 1) + 1) · (1 + 1 + 1))) + 1))
+· ((1 + 1) · (1 + 1) + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1 + 1)) · (1 + 1
++ 1)) · (1 + 1)) + 1).
+
+The collapsing status of 109, 433, 163, 487 and 2 are still unknown; notice that these are the
+primes within 1000 that have the smallest logarithmic complexities. We also complete other entries
+in Table 5 of [19], by determining that 991 collapses at 6, 257 collapses at 5, and 757 collapses at 6.
+
+A.3 Estimating the average integer complexity
+One question of interest is to analyze the (asymptotic) average integer∑complexity. Let flog(n) = f(n)
+
+log3 n
+
+denote the logarithmic integer complexity of n, let f̄log(n) = 1 n
+n−1 i=2 flog(i) denote the average
+
+logarithmic integer complexity of the integers less or equal to n, and let αave = limn→∞ f̄log(n)
+denote the asymptotic average logarithmic integer complexity (if it exists). Our goal is to estimate
+the value of αave.
+
+n average # samples n average # samples
+101 3.238373 106 1014 3.342084 5 · 105
+
+102 3.349894 106 1015 3.338514 5 · 105
+
+103 3.393001 106 1016 3.335244 3 · 105
+
+104 3.400376 106 1017 3.332222 2 · 105
+
+105 3.395626 106 1018 3.329551 105
+
+106 3.388161 106 1019 3.327147 105
+
+107 3.380561 106 1020 3.324807 5 · 104
+
+108 3.373263 106 1021 3.322698 5 · 104
+
+109 3.366459 106 1022 3.320632 2 · 104
+
+1010 3.360493 106 1023 3.318700 2 · 104
+
+1011 3.355246 106 1024 3.316791 2 · 104
+
+1012 3.350321 5 · 105 1025 3.315385 2000
+1013 3.346080 5 · 105
+
+Table 1: Estimating the average logarithmic integer complexity f̄log(n) for n ≤ 1025, by
+random sampling.
+
+Computing f̄log(n). J. Arias de Reyna et al. [14] have computed f̄log(n) for n ≤ 905000000,
+and get f̄log(905000000) ≈ 3.366. They directly used this value as an estimation of αave, however,
+
+11
+
+
+
+we point out that f̄log(n) seem to decrease when n increases. A more precise estimation of αave
+requires computing f̄log(n) for larger n, which is a challenging task for the previous superlinear-time
+algorithms. With our new single-target algorithm, we are able to approximately compute f̄log(n) for
+a wider range of n, by random sampling.
+
+Our computational results are shown in Table 1. the 99.999% confidence intervals have length
+≤ 0.0013 for n ≤ 1024, and length ≤ 0.0034 for n ≤ 1025.
+
+Predicting αave. We try to fit the data in Table 1 by curves, and the result is shown in Fig. 1.
+We empirically use the model f̄log(n) = a
+
++ d with parameters a, b, c, d and x = log n, and
+x2+ +
+
+bx c 10
+drop the first few data points (since the asymptotic behaviour may not be reflected when n is too
+small). It seems that the limit of f̄log(n) exists and αave ≈ 3.29, which is close to the previous ones
+reported in [11, 19] (however, our new method seem to have higher precision).
+
+Figure 1: Curve fitting for f̄log(n). Here the x-coordinate is log10 n, and the y-coordinate
+is the computed approximation of f̄log(n). Empirically using the model y = a
+
+x2+ + + d,
+bx c
+
+the best parameter is a = 28.3772, b = 11.5122, c = 184.398, and d = 3.28974.
+
+12

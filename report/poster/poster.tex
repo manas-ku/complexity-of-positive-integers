@@ -1,0 +1,272 @@
+% Poster: Complexity of Positive Integers
+% Compile with XeLaTeX
+
+\documentclass[final]{beamer}
+
+\usepackage{fontspec}
+\usepackage[orientation=portrait,size=a0,scale=1.3]{beamerposter}
+\usetheme{gemini}
+\usecolortheme{gemini}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{trees,shapes,arrows,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.14}
+\usepackage{graphicx}
+
+% Define colors for form types
+\definecolor{formblue}{RGB}{51,102,204}
+\definecolor{formgreen}{RGB}{0,153,76}
+\definecolor{formorange}{RGB}{255,102,0}
+
+% 3 columns: (N+1)*sep + N*col = paperwidth => 4*0.02 + 3*0.3067 = 1.0
+\newlength{\sepwidth}
+\newlength{\colwidth}
+\setlength{\sepwidth}{0.02\paperwidth}
+\setlength{\colwidth}{0.3067\paperwidth}
+\newcommand{\separatorcolumn}{\begin{column}{\sepwidth}\end{column}}
+
+\newcommand{\norml}[1]{\|#1\|_\ell}
+\newcommand{\lZ}{\ell\mathbb{Z}^+}
+
+\title{Complexity of Positive Integers}
+\author{Manas \\ \small Enrollment No.: 21323021}
+\institute[IIT Roorkee]{Department of Mathematics \\ Indian Institute of Technology Roorkee}
+
+\footercontent{
+  \textbf{BS-MS Thesis $\cdot$ Stage 2 Midterm Evaluation} \hfill
+  Department of Mathematics, IIT Roorkee
+}
+
+\logoleft{\includegraphics[height=7cm]{logos/iitr_logo.png}}
+\logoright{\begin{minipage}{18cm}
+  \raggedleft
+  \large
+  \textbf{Supervisor}\\
+  Prof.\ Ram Krishna Pandey\\
+  Department of Mathematics\\
+  Indian Institute of Technology Roorkee
+\end{minipage}}
+
+\begin{document}
+\begin{frame}[t]
+\begin{columns}[t]
+\separatorcolumn
+
+%% ===== COLUMN 1 =====
+\begin{column}{\colwidth}
+
+  \begin{block}{What is Integer Complexity?}
+    \textbf{The Question:} Given a positive integer $n$, what is the \textbf{minimum number of 1's} needed to express $n$ using only addition and multiplication?
+
+    \textbf{Examples:}
+    \begin{itemize}
+      \item $5 = (1{+}1) + (1{+}1) + 1$ uses \textbf{5 ones} $\Rightarrow \|5\| = 5$
+      \item $6 = (1{+}1) \times (1{+}1{+}1)$ uses \textbf{5 ones} $\Rightarrow \|6\| = 5$
+      \item $19 = 1 + (1{+}1)(1{+}1{+}1)(1{+}1{+}1)$ uses \textbf{9 ones} $\Rightarrow \|19\| = 9$
+    \end{itemize}
+
+    \textbf{Formal Definition:}
+    $$\|1\| = 1, \qquad \|n\| = \min_{\substack{a,b \in \mathbb{Z}^+ \\ a+b=n \;\text{or}\; ab=n}} \bigl\{\|a\| + \|b\|\bigr\}$$
+
+    \textbf{Recursive structure for $\|6\| = 5$:}
+    \begin{center}
+    \includegraphics[width=0.6\colwidth]{tree_diagram.jpg}\\
+    \small $6 = (1{+}1) \times (1{+}1{+}1)$ uses 5 ones
+    \end{center}
+  \end{block}
+
+  \begin{block}{Known Results \& Bounds}
+    \textbf{History:} Introduced by Mahler \& Popken (1953)
+
+    \textbf{Logarithmic Bounds:}
+    \begin{itemize}
+      \item \textbf{Lower bound} (Selfridge): $\|n\| \geq 3\log_3 n$
+      \item \textbf{Upper bound} (Guy): $\|n\| \leq 3\log_2 n$
+      \item Improved (Altman): $\|n\| \leq 4.125 \log_3 n$
+    \end{itemize}
+
+    \textbf{Major Open Conjecture:}
+    Is $\|2^a \cdot 3^b\| = 2a + 3b$ for all $a \geq 1, b \geq 0$?
+    Verified computationally for large values, but \textbf{no proof exists!}
+  \end{block}
+
+  \begin{block}{Generalized $\ell$-Complexity}
+    \textbf{Extension by Zhang (2024):}
+
+    For $n \in \lZ$, define $\norml{\ell} = 1$ and
+    $$\norml{n} = \min_{\substack{a,b \in \lZ \\ a+b=n \;\text{or}\; ab=n}} \bigl\{\norml{a} + \norml{b}\bigr\}$$
+
+    \textbf{When $\ell = 1$:} Standard complexity
+
+    \textbf{When $\ell = 2$:} 2-complexity (even integers only)
+  \end{block}
+
+  \begin{block}{Zhang's Classification ($\ell = 2$)}
+    \textbf{Complete classification for $\|n\|_2 = m+1$ and $m+2$}
+
+    Let $n \in 2\mathbb{Z}^+$ and $m = \lceil \log_2 n \rceil - 1$, i.e., $2^m < n \leq 2^{m+1}$.
+
+    \textbf{Theorem (Zhang, 2024):}
+    \begin{enumerate}
+      \item $\|n\|_2 = m+1$ \textit{iff} $n = 2^{m+1}$ or $n = 2^m + 2^{m'}$ for $1 \leq m' < m$.
+      \item $\|n\|_2 = m+2$ \textit{iff} $n$ is one of \textbf{4 forms}:
+      \begin{itemize}
+        \item[(a)] $2^{m_1}{+}2^{m_2}{+}2^{m_3}$ for $m{=}m_1{>}m_2{>}m_3{\geq}1$
+        \item[(b)] $2^{m_1}{+}2^{m_2}{+}2^{m_3}{+}2^{m_4}$ with $m_1{+}m_4{=}m_2{+}m_3$
+        \item[(c)] $2^{m_1}{+}2^{m_1-3}{+}2^{m_2}{+}2^{m_2-1}$ for $m_1{\geq}m_2{+}3{\geq}6$
+        \item[(d)] $2^m{+}2^{m-5}{+}2^{m-6}{+}2^{m-7}$ for $m{\geq}10$
+      \end{itemize}
+    \end{enumerate}
+  \end{block}
+
+\end{column}
+\separatorcolumn
+
+%% ===== COLUMN 2 =====
+\begin{column}{\colwidth}
+
+  \begin{alertblock}{Generalisation to Arbitrary $\ell$}
+    Zhang's classifications extend to arbitrary $\ell \geq 2$.
+
+    \textbf{Theorem ($m+1$ case):}\; $\norml{n} = m+1$ if and only if $n = \ell^{m+1}$ or $n = \ell^m + \ell^t$ for some $1 \leq t < m$.
+
+    \textbf{Theorem ($m+2$ case):}\; $\norml{n} = m+2$ iff $n$ is one of the following forms:
+    \begin{itemize}
+      \item[(a)] $\ell^{m_1}{+}\ell^{m_2}{+}\ell^{m_3}$ for $m{=}m_1{>}m_2{>}m_3{\geq}2$
+      \item[(b)] $\ell^{m_1}{+}\ell^{m_2}{+}\ell^{m_3}{+}\ell^{m_4}$ with $m_1{+}m_4{=}m_2{+}m_3$
+      \item[(c)] $\ell^{m_1}{+}\ell^{m_1-(\ell+1)}{+}\ell^{m_2}{+}\ell^{m_2-1}$ for $m_1{\geq}m_2{+}\ell{+}1$
+      \item[(d)] $\ell^m{+}\ell^{m-(\ell^2-1)}{+}\ell^{m-\ell^2}{+}\ell^{m-(\ell^2+1)}$
+    \end{itemize}
+
+    For $\ell \geq 3$, additional coefficient forms arise:
+    \begin{itemize}
+      \item[(e)] $c \cdot \ell^m + d \cdot \ell^s$ where $2 \leq c,d \leq \ell{-}1$
+      \item[(f)] $c \cdot \ell^m$ where $2 \leq c \leq \ell{-}1$
+    \end{itemize}
+  \end{alertblock}
+
+  \begin{alertblock}{Classification for $m+3$ Case (General $\ell$)}
+    \textbf{Complete Classification for $\norml{n} = m+3$:}
+
+    For $n \in \lZ$ with $\ell^m < n \leq \ell^{m+1}$, $\norml{n} = m+3$ \textit{iff} $n$ is one of \textbf{exactly 10 forms}:
+
+    {\color{formblue}\textbf{Type 1--2: Direct sums}}
+    \begin{itemize}
+      \item[{\color{formblue}(1)}] $\ell^{m_1}{+}\ell^{m_2}{+}\ell^{m_3}{+}\ell^{m_4}{+}\ell^{m_5}$ (5-term)
+      \item[{\color{formblue}(2)}] $\sum_{i=1}^k \ell^{m_i}$ where $k \geq 6$ and $m{=}m_1{>}\cdots{>}m_k{\geq}2$
+    \end{itemize}
+
+    {\color{formgreen}\textbf{Type 3--6: Adding $\ell$ to $m{+}2$ forms}}
+    \begin{itemize}
+      \item[{\color{formgreen}(3)}] $\ell + (\ell^m + \ell^{s_1} + \ell^{s_2})$
+      \item[{\color{formgreen}(4)}] $\ell + (\ell^m + \ell^{s_1} + \ell^{s_2} + \ell^{s_3})$ with balancing
+      \item[{\color{formgreen}(5)}] $\ell + (\ell^m + \ell^{m-(\ell+1)} + \ell^{s_1} + \ell^{s_1-1})$
+      \item[{\color{formgreen}(6)}] $\ell + (\ell^m + \ell^{m-(\ell^2-1)} + \ell^{m-\ell^2} + \ell^{m-(\ell^2+1)})$
+    \end{itemize}
+
+    {\color{formorange}\textbf{Type 7--10: Multiplying $\ell$ by $m{+}2$ forms}}
+    \begin{itemize}
+      \item[{\color{formorange}(7)}] $\ell \cdot (\ell^{m-1} + \ell^{s_1} + \ell^{s_2})$
+      \item[{\color{formorange}(8)}] $\ell \cdot (\ell^{m-1} + \ell^{s_1} + \ell^{s_2} + \ell^{s_3})$ with balancing
+      \item[{\color{formorange}(9)}] $\ell \cdot (\ell^{m-1} + \ell^{m-1-(\ell+1)} + \ell^{s_1} + \ell^{s_1-1})$
+      \item[{\color{formorange}(10)}] $\ell \cdot (\ell^{m-1} + \ell^{m-1-(\ell^2-1)} + \ell^{m-1-\ell^2} + \ell^{m-1-(\ell^2+1)})$
+    \end{itemize}
+
+    \textbf{Proof technique:} Exhaustive case analysis on decompositions $n = a+b$ or $n = ab$ with $\norml{a}+\norml{b} = m+3$.
+  \end{alertblock}
+
+  \begin{alertblock}{$m+3$ for $\ell = 2$ (2-Complexity)}
+    \textbf{All 10 exact forms for $\|n\|_2 = m+3$:}
+
+    \renewcommand{\arraystretch}{1.1}
+    \begin{enumerate}
+      \item $2^m + 2^{m_2} + 2^{m_3} + 2^{m_4} + 2^{m_5}$
+      \item $2^m + 2^{m_2} + \cdots$ \quad (6 or more terms)
+      \item $2 + 2^m + 2^{s_1} + 2^{s_2}$
+      \item $2 + 2^m + 2^{s_1} + 2^{s_2} + 2^{s_3}$ \; (balanced)
+      \item $2 + 2^m + 2^{m-3} + 2^{s_1} + 2^{s_1-1}$
+      \item $2 + 2^m + 2^{m-3} + 2^{m-4} + 2^{m-5}$
+      \item $2^{m+1} + 2^{s_1+1} + 2^{s_2+1}$
+      \item $2^{m+1} + 2^{s_1+1} + 2^{s_2+1} + 2^{s_3+1}$ \; (balanced)
+      \item $2^{m+1} + 2^{m-2} + 2^{s_1+1} + 2^{s_1}$
+      \item $2^{m+1} + 2^{m-2} + 2^{m-3} + 2^{m-4}$
+    \end{enumerate}
+
+    \textbf{Verified:} Computationally up to $n \leq 200\,000$ (100\% classification success)
+  \end{alertblock}
+
+\end{column}
+\separatorcolumn
+
+%% ===== COLUMN 3 =====
+\begin{column}{\colwidth}
+
+  \begin{block}{Algorithmic Implementation}
+    \textbf{Dynamic programming recurrence:}
+    $$\|n\| = \min \left\{ \min_{1 \leq j \leq n/2} \{\|j\| + \|n-j\|\}, \; \min_{\substack{2 \leq d \leq \sqrt{n} \\ d \mid n}} \{\|d\| + \|n/d\|\} \right\}$$
+
+    \textbf{Evolution of algorithms:}
+
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{lll}
+      \toprule
+      \textbf{Method} & \textbf{Time} & \textbf{Reference} \\
+      \midrule
+      Naive DP & $O(N^2)$ & --- \\
+      Density-based & $O(N^{1.22})$ & Cordwell+ (2019) \\
+      \textbf{D\&C + Convolution} & $\mathbf{O(N \log^2 N)}$ & \textbf{He (2023)} \\
+      \bottomrule
+    \end{tabular}
+
+    \textbf{Extension to $\ell$-complexity:}
+    \begin{itemize}
+      \item Extended He's divide-and-conquer framework to arbitrary $\ell$
+      \item Sieve-based factorization for multiples of $\ell$
+      \item Online (min,$+$)-convolution for addition recurrence
+      \item Achieves $O(M \log^2 M)$ where $M = N/\ell$
+      \item Verified correctness against OEIS A005245
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{Contributions \& Future Work}
+    \textbf{Completed:}
+    \begin{itemize}
+      \item Generalised $m{+}1$, $m{+}2$ classification to all $\ell$
+      \item First $m{+}3$ classification (10 forms) for general $\ell$
+      \item Identified $m{+}4$ structure (56 forms)
+      \item Implemented He's $O(N \log^2 N)$ algorithm for $\ell$-complexity
+      \item Computational verification up to $N = 200\,000$ for $\ell = 2,3,4,5$
+    \end{itemize}
+
+    \textbf{In progress:}
+    \begin{itemize}
+      \item Formal proofs for $m{+}3$ classification
+      \item Complexity with subtraction as an allowed operation
+      \item Extending single-target $O(n^{0.6154})$ algorithm to $\ell$-complexity
+    \end{itemize}
+  \end{block}
+
+  \begin{block}{References}
+    \small
+    \begin{enumerate}\setlength\itemsep{0.1em}
+      \item P.\ Zhang, \textit{The 2-complexity of even positive integers}, Integers \textbf{24} (2024).
+      \item Q.\ He, \textit{Improved algorithms for integer complexity}, SOSA (2024).
+      \item J.\ Arias de Reyna, \textit{Complexity of natural numbers}, Integers \textbf{24} (2024).
+    \end{enumerate}
+  \end{block}
+
+  \begin{block}{Code \& Resources}
+    \begin{center}
+    \fbox{\includegraphics[width=4cm,height=4cm]{qr_code.jpeg}}\\
+    \textbf{GitHub:} github.com/manas-ku/complexity-of-positive-integers
+    \end{center}
+  \end{block}
+
+\end{column}
+\separatorcolumn
+
+\end{columns}
+\end{frame}
+\end{document}

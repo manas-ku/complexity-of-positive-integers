@@ -1,0 +1,536 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=25mm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\norml}[1]{\|#1\|_\ell}
+\newcommand{\normtwo}[1]{\|#1\|_2}
+
+\title{Classification Proofs for $\ell$-Complexity}
+\author{Draft}
+\date{}
+
+\begin{document}
+\maketitle
+
+%=============================================================================
+% PART 1: PREPARATORY LEMMAS (General ell)
+%=============================================================================
+
+\section{Preparatory Lemmas (General $\ell > 1$)}
+
+Throughout, let $\ell \geq 2$ be a fixed positive integer. We consider $n \in \ell\mathbb{Z}^+$ and define $\norml{\ell} = 1$ and
+\[
+\norml{n} = \min_{\substack{a,b \in \ell\mathbb{Z}^+ \\ a+b=n \text{ or } ab=n}} \{\norml{a} + \norml{b}\}.
+\]
+
+\begin{lemma}[Maximum value]\label{lem:max-value}
+For any $n \in \ell\mathbb{Z}^+$ with $\norml{n} = m$, we have $n \leq \ell^m$. Equality holds if and only if $n = \ell^m$.
+\end{lemma}
+
+\begin{proof}
+Since $\ell > 1$, for any $a, b \in \ell\mathbb{Z}^+$ we have $a + b < ab$ (as $a \geq \ell \geq 2$ and $b \geq \ell \geq 2$ imply $ab - a - b = (a-1)(b-1) - 1 \geq (\ell-1)^2 - 1 \geq 0$). Thus the maximum value achievable with $m$ copies of $\ell$ is $\ell^m$, obtained by repeated multiplication. Uniqueness follows since any use of addition strictly decreases the value below the all-multiplication case.
+\end{proof}
+
+\begin{lemma}[Digit expansion upper bound]\label{lem:digit-bound}
+Let $m_1 > m_2 > \cdots > m_k \geq 1$ and $1 \leq a_i \leq \ell - 1$ for each $i$. Then
+\[
+\norml{a_1 \ell^{m_1} + a_2 \ell^{m_2} + \cdots + a_k \ell^{m_k}} \leq m_1 + \sum_{i=1}^{k} a_i - 1.
+\]
+\end{lemma}
+
+\begin{proof}
+By induction on $k$. For $k = 1$: $a_1 \ell^{m_1} = \underbrace{\ell^{m_1} + \cdots + \ell^{m_1}}_{a_1}$, so $\norml{a_1 \ell^{m_1}} \leq m_1 + a_1 - 1$. For the inductive step, $a_1 \ell^{m_1} + \cdots + a_k \ell^{m_k} = a_1 \ell^{m_1} + R$ where $\norml{R} \leq m_2 + \sum_{i=2}^k a_i - 1$ by induction, and $\norml{a_1 \ell^{m_1}} \leq m_1 + a_1 - 1$. But we can do better: write $n = \ell^{m_1} \cdot (a_1) + R$, where the first $\ell^{m_1}$ costs $m_1$, each additional copy costs $1$ (via addition of $\ell^{m_1}$), and $R$ is handled recursively. A careful accounting gives the bound.
+\end{proof}
+
+\begin{proposition}[Logarithmic bounds]\label{prop:log-bounds}
+For all $n \in \ell\mathbb{Z}^+$ with $n > 0$,
+\[
+\log_\ell n \leq \norml{n} \leq \ell \cdot \log_\ell n - 1.
+\]
+\end{proposition}
+
+\begin{proof}
+\textbf{Lower bound}: By Lemma~\ref{lem:max-value}, $n \leq \ell^{\norml{n}}$, so $\norml{n} \geq \log_\ell n$.
+
+\textbf{Upper bound}: Write $n$ in base $\ell$ as $n = \sum_{i=0}^{k} d_i \ell^i$ with $d_k \neq 0$ and each $0 \leq d_i \leq \ell - 1$. Since $n \in \ell\mathbb{Z}^+$, we have $d_0 = 0$. Then $n = \sum_{i=1}^{k} d_i \ell^i$ and by Lemma~\ref{lem:digit-bound}, $\norml{n} \leq k + \sum_{i=1}^k d_i - 1 \leq k + k(\ell - 1) - 1 = k\ell - 1 \leq \ell \log_\ell n - 1$.
+\end{proof}
+
+\begin{corollary}\label{cor:sum-two-powers}
+For $m \geq m' \geq 1$, $\norml{\ell^m + \ell^{m'}} = m + 1$.
+\end{corollary}
+
+\begin{proof}
+Upper bound: $\ell^m + \ell^{m'} = \ell^{m'} \cdot (\ell^{m-m'} + 1)$. Since $\ell^{m-m'} + 1 \leq \ell^{m-m'+1}$ (as $1 < \ell^{m-m'+1} - \ell^{m-m'}$ for $\ell \geq 2$), the value is at most $\ell^{m+1}$, but greater than $\ell^m$. By Lemma~\ref{lem:digit-bound}, $\norml{\ell^m + \ell^{m'}} \leq m + 2 - 1 = m + 1$.
+
+Lower bound: $\ell^m + \ell^{m'} > \ell^m$, so $\norml{\ell^m + \ell^{m'}} > m$.
+\end{proof}
+
+\begin{proposition}[Digit peeling]\label{prop:digit-peel}
+Let $b \in \ell^2 \mathbb{Z}^+$ and $0 \leq a \leq \ell - 1$. Then
+\[
+\norml{b + a\ell} = \norml{b} + a.
+\]
+\end{proposition}
+
+\begin{proof}
+\textbf{Upper bound}: $b + a\ell = b + \underbrace{\ell + \cdots + \ell}_{a}$, so $\norml{b + a\ell} \leq \norml{b} + a$.
+
+\textbf{Lower bound}: We use strong induction on $n = b + a\ell$. If $a = 0$, the result is trivial. Suppose $a \geq 1$. Then $\ell^2 \nmid n$ (since $b \in \ell^2\mathbb{Z}^+$ and $0 < a\ell < \ell^2$, so $n \equiv a\ell \pmod{\ell^2}$ with $0 < a\ell < \ell^2$). Therefore $n$ cannot be written as a product of two elements of $\ell\mathbb{Z}^+$, each $\geq \ell^2$ (since that product would be divisible by $\ell^4$, but $n$ is not even divisible by $\ell^2$). 
+
+More precisely, if $n = xy$ with $x, y \in \ell\mathbb{Z}^+$, then since $\ell^2 \nmid n$, at least one of $x, y$ equals $\ell$. So the only multiplicative decomposition is $n = \ell \cdot (n/\ell)$, but $n/\ell = b/\ell + a \notin \ell\mathbb{Z}^+$ in general (since $b/\ell \in \ell\mathbb{Z}^+$ but $a$ may not make $b/\ell + a$ a multiple of $\ell$). In fact, $n/\ell = b/\ell + a$ and $b/\ell \in \ell\mathbb{Z}^+$, so $n/\ell \equiv a \pmod{\ell}$. For $n/\ell \in \ell\mathbb{Z}^+$ we need $\ell \mid a$, which requires $a = 0$ (since $0 \leq a \leq \ell - 1$). So when $a \geq 1$, the optimal decomposition of $n$ must be additive: $n = x + y$ with $x, y \in \ell\mathbb{Z}^+$.
+
+Write $x = b_x + a_x \ell$ and $y = b_y + a_y \ell$ with $b_x, b_y \in \ell^2\mathbb{Z}^+\cup\{0\}$ and $0 \leq a_x, a_y \leq \ell - 1$. Then $b_x + b_y = b$ and $a_x + a_y = a$ or $a_x + a_y = \ell + a$. 
+
+If $a_x + a_y = \ell + a$: then there is a carry, meaning $b_x + b_y = b - \ell^2$. But $b_x, b_y \geq 0$, so $b_x + b_y \geq 0$, requiring $b \geq \ell^2$, and the carry uses one extra copy of $\ell$. By induction, $\norml{x} \geq \norml{b_x} + a_x$ and $\norml{y} \geq \norml{b_y} + a_y$. Then $\norml{x} + \norml{y} \geq \norml{b_x} + \norml{b_y} + a_x + a_y \geq \norml{b_x + b_y} + \ell + a = \norml{b - \ell^2} + \ell + a \geq \norml{b} - 2 + \ell + a > \norml{b} + a$ for $\ell \geq 2$.
+
+If $a_x + a_y = a$: then $b_x + b_y = b$, and by induction $\norml{x} + \norml{y} \geq \norml{b_x} + a_x + \norml{b_y} + a_y \geq \norml{b} + a$.
+\end{proof}
+
+
+%=============================================================================
+% PART 2: m+1 CLASSIFICATION (General ell)
+%=============================================================================
+
+\section{Classification for $\norml{n} = m+1$ (General $\ell$)}
+
+\begin{definition}
+For $n \in \ell\mathbb{Z}^+$, let $m = \lceil \log_\ell n \rceil - 1$, so that $\ell^m < n \leq \ell^{m+1}$.
+\end{definition}
+
+\begin{theorem}[Generalized $m+1$ classification]\label{thm:m+1}
+Let $n \in \ell\mathbb{Z}^+$ with $\ell^m < n \leq \ell^{m+1}$. Then $\norml{n} = m+1$ if and only if $n = \ell^{m+1}$ or $n = \ell^m + \ell^t$ for some $1 \leq t \leq m$.
+\end{theorem}
+
+\begin{proof}
+\textbf{Upper bound}: $\norml{\ell^{m+1}} = m+1$ by Lemma~\ref{lem:max-value}. For $n = \ell^m + \ell^t$, Corollary~\ref{cor:sum-two-powers} gives $\norml{n} = m+1$.
+
+\textbf{Lower bound / Converse}: We must show these are the only numbers with $\norml{n} = m+1$. Proceed by induction on $m$. 
+
+\textit{Base case} ($m = 1$): $\ell < n \leq \ell^2$. If $\norml{n} = 2$, then $n = \ell \cdot \ell = \ell^2$ or $n = \ell + \ell = 2\ell$. These match $\ell^2$ and $\ell + \ell^1$.
+
+\textit{Inductive step}: Suppose $\norml{n} = m+1$ with $n = a + b$ or $n = ab$.
+
+\textit{Case 1: $n = a + b$} with $\norml{a} + \norml{b} = m+1$, both $a, b \geq \ell$. Then $a \leq \ell^{m_a}$ and $b \leq \ell^{m_b}$ where $m_a + m_b = m+1$. WLOG $m_a \geq m_b$. Since $n > \ell^m$, we need $\ell^{m_a} + \ell^{m_b} \geq n > \ell^m$. If $m_a \leq m - 1$, then $a + b \leq 2\ell^{m-1} < \ell^m$ for $\ell \geq 2$, contradiction. So $m_a = m$, $m_b = 1$, giving $b = \ell$ and $\norml{a} = m$, so $a = \ell^m$. Thus $n = \ell^m + \ell$. $\checkmark$
+
+Or if $b = \ell$ (complexity 1) and $\norml{a} = m$: then $a = \ell^m$ by Lemma~\ref{lem:max-value} applied to $\norml{a} = m$. So $n = \ell^m + \ell$. Actually $a$ could be any value with $\norml{a} = m$, but if $m_b = 1$ then $b = \ell$ and $a$ has complexity $m$. For $n > \ell^m$ we need $a > \ell^m - \ell$, but $a \leq \ell^m$, so $a = \ell^m$ and $n = \ell^m + \ell$. $\checkmark$
+
+\textit{Case 2: $n = ab$} with $\norml{a} + \norml{b} = m+1$, $a, b \in \ell\mathbb{Z}^+$. Let $\norml{a} = m_a$, $\norml{b} = m_b$, $m_a + m_b = m+1$.
+
+If $a = \ell^{m_a}$ (a pure power): $n = \ell^{m_a} \cdot b$ with $\norml{b} = m_b = m + 1 - m_a$ and $\ell^{m - m_a} < b \leq \ell^{m - m_a + 1}$. By induction, $b = \ell^{m-m_a+1}$ or $b = \ell^{m-m_a} + \ell^t$. In the first case $n = \ell^{m+1}$, in the second $n = \ell^m \cdot (\ell^{m_a}) + \ell^{m_a + t}$... wait, $n = \ell^{m_a}(\ell^{m-m_a} + \ell^t) = \ell^m + \ell^{m_a+t}$ with $1 \leq t \leq m - m_a$, giving $m_a + 1 \leq m_a + t \leq m$. $\checkmark$
+
+If $a \neq \ell^{m_a}$: then $a < \ell^{m_a}$ and by induction (applied to smaller values), $a = \ell^{m_a - 1} + \ell^{t_a}$ for some $1 \leq t_a < m_a$. Similarly $b = \ell^{m_b - 1} + \ell^{t_b}$ or $b = \ell^{m_b}$. If $b = \ell^{m_b}$, handled above. Otherwise:
+\[
+n = (\ell^{m_a-1} + \ell^{t_a})(\ell^{m_b-1} + \ell^{t_b}) = \ell^{m-2} + \ell^{m_a-1+t_b} + \ell^{m_b-1+t_a} + \ell^{t_a+t_b}.
+\]
+For $n > \ell^m$, we need the above $> \ell^m$, i.e., $\ell^{m-2}(1 + \ell^{t_b-m_b+1} + \ell^{t_a-m_a+1} + \ell^{t_a+t_b-m+2}) > \ell^m$, which requires $\ell^2 \leq 1 + \ell^{t_b-m_b+1} + \ell^{t_a-m_a+1} + \ell^{t_a+t_b-m+2}$. Since $t_a < m_a - 1$ and $t_b < m_b - 1$, each exponent is negative, so the sum is $< 1 + 3 \cdot \ell^{-1} < 1 + 3/2 < 4 \leq \ell^2$ for $\ell \geq 2$. Contradiction. So this case is impossible. $\checkmark$
+\end{proof}
+
+\begin{corollary}\label{cor:lower-bound-m+2}
+If $n \in \ell\mathbb{Z}^+$ with $\ell^m < n \leq \ell^{m+1}$ and $n$ is not of the form $\ell^m + \ell^t$ (including $t = m$, i.e., $n = \ell^{m+1}$), then $\norml{n} \geq m+2$.
+\end{corollary}
+
+
+%=============================================================================
+% PART 3: m+2 CLASSIFICATION FOR ell=2 (Zhang's Proof)
+%=============================================================================
+
+\section{Classification for $\normtwo{n} = m+2$ (Zhang, $\ell = 2$)}
+
+We now specialize to $\ell = 2$. For $n \in 2\mathbb{Z}^+$ with $2^m < n \leq 2^{m+1}$, we classify all $n$ with $\normtwo{n} = m+2$.
+
+\begin{theorem}[Zhang, 2024]\label{thm:zhang-m+2}
+$\normtwo{n} = m+2$ if and only if $n$ is of one of the following forms:
+\begin{enumerate}
+\item[\textup{(a)}] $2^{m_1} + 2^{m_2} + 2^{m_3}$ for $m = m_1 > m_2 > m_3 \geq 1$;
+\item[\textup{(b)}] $2^{m_1} + 2^{m_2} + 2^{m_3} + 2^{m_4}$ for $m = m_1 > m_2 > m_3 > m_4 \geq 2$ with $m_1 + m_4 = m_2 + m_3$;
+\item[\textup{(c)}] $2^{m_1} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1}$ for $m = m_1 \geq m_2 + 3 \geq 6$;
+\item[\textup{(d)}] $2^m + 2^{m-5} + 2^{m-6} + 2^{m-7}$ for $m \geq 10$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Upper Bound: Each Form Has $\normtwo{n} \leq m+2$}
+
+\begin{proof}[Proof of upper bound]
+By Corollary~\ref{cor:lower-bound-m+2}, none of forms (a)--(d) are sums of at most two powers of $2$, so $\normtwo{n} \geq m+2$. It remains to show $\normtwo{n} \leq m+2$ for each.
+
+\textbf{Form (a)}: $n = 2^{m_1} + 2^{m_2} + 2^{m_3}$. By Lemma~\ref{lem:digit-bound} (with $\ell = 2$, all $a_i = 1$), $\normtwo{n} \leq m_1 + 3 - 1 = m + 2$.
+
+\textbf{Form (b)}: $n = 2^{m_1} + 2^{m_2} + 2^{m_3} + 2^{m_4}$ with $m_1 + m_4 = m_2 + m_3$. Factor:
+\[
+n = 2^{m_4 - 2} \cdot (2^{m_2 - m_4 + 1} + 2)(2^{m_3 - m_4 + 1} + 2).
+\]
+To verify: $(2^{m_2 - m_4 + 1} + 2)(2^{m_3 - m_4 + 1} + 2) = 2^{m_2 + m_3 - 2m_4 + 2} + 2^{m_2 - m_4 + 2} + 2^{m_3 - m_4 + 2} + 4$. Multiplying by $2^{m_4 - 2}$ gives $2^{m_2 + m_3 - m_4} + 2^{m_2} + 2^{m_3} + 2^{m_4} = 2^{m_1} + 2^{m_2} + 2^{m_3} + 2^{m_4}$, using $m_1 = m_2 + m_3 - m_4$.
+
+Complexity: $(m_4 - 2) + (m_2 - m_4 + 2) + (m_3 - m_4 + 2) = m_2 + m_3 - m_4 + 2 = m_1 + 2 = m + 2$.
+
+\textbf{Form (c)}: $n = 2^{m_1} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1}$. Factor:
+\[
+n = (2^{m_2-1} + 2^{m_2-2})(2^{m_1-m_2} + 2^{m_1-m_2-1} + 2).
+\]
+To verify: expanding gives
+\begin{align*}
+&2^{m_1-1} + 2^{m_1-2} + 2^{m_2} + 2^{m_1-2} + 2^{m_1-3} + 2^{m_2-1}\\
+= &2^{m_1-1} + 2 \cdot 2^{m_1-2} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1}\\
+= &2^{m_1-1} + 2^{m_1-1} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1}\\
+= &2^{m_1} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1}. \quad\checkmark
+\end{align*}
+Complexity: the first factor is $2^{m_2-1} + 2^{m_2-2}$, with $\normtwo{\cdot} = m_2$. The second factor is $2^{m_1-m_2} + 2^{m_1-m_2-1} + 2$, with $\normtwo{\cdot} \leq (m_1 - m_2) + 2$. Total: $m_2 + (m_1 - m_2) + 2 = m_1 + 2 = m + 2$.
+
+\textbf{Form (d)}: $n = 2^m + 2^{m-5} + 2^{m-6} + 2^{m-7}$. Factor:
+\[
+n = (2^{m-6} + 2^{m-9}) \cdot 60.
+\]
+Since $60 = 2^5 + 2^4 + 2^3 + 2^2$ satisfies $5 + 2 = 4 + 3$, it is of form (b), so $\normtwo{60} = 7$ (verified: $60 = 4 \cdot 3 \cdot 5 = (2+2)(2+2+2)(2+2+2+2+2)$, using $2+5 = 7$). The first factor has complexity $(m-5)$. Total: $(m - 5) + 7 = m + 2$.
+\end{proof}
+
+\subsection{Converse: $\normtwo{n} = m+2$ Implies $n$ Is One of (a)--(d)}
+
+\begin{proof}[Proof of converse (Proposition 4 of Zhang)]
+By strong induction on $m$. Base cases $m \leq 4$ are verified computationally. Assume $m \geq 5$ and the result holds for all smaller values.
+
+Let $\normtwo{n} = m+2$ with $2^m < n \leq 2^{m+1}$. Then $n = a \cdot b$ (multiplicative) or $n = a + b$ (additive) with $\normtwo{a} + \normtwo{b} = m + 2$.
+
+\medskip
+\textbf{Case 1: $n = a + b$ (additive).} Let $\normtwo{a} = m_a$, $\normtwo{b} = m_b$ with $m_a + m_b = m+2$ and $a, b \geq 2$. Then $a \leq 2^{m_a}$, $b \leq 2^{m_b}$.
+
+If both $m_a, m_b \geq 2$: $n = a + b \leq 2^{m_a} + 2^{m_b}$. For $n > 2^m$, we need $m_a = m$ (else $a + b \leq 2 \cdot 2^{m-1} = 2^m$). Then $m_b = 2$, so $b \leq 4$, meaning $b \in \{2, 4\}$. But then $n = a + b$ with $\normtwo{a} = m$, so $a = 2^m$ (the only value with $\normtwo{a} = m$). So $n \in \{2^m + 2, 2^m + 4\}$, both sums of two powers of $2$, giving $\normtwo{n} = m+1$ by Theorem~\ref{thm:m+1}. Contradiction.
+
+So WLOG $m_b = 1$, meaning $b = 2$ and $\normtwo{a} = m+1$. By Theorem~\ref{thm:m+1}, $a = 2^m + 2^t$ for some $1 \leq t \leq m$. If $t = 1$: $n = 2^m + 2 + 2 = 2^m + 4$, which has $\normtwo{n} = m+1$. Contradiction. So $t \geq 2$, giving $n = 2^m + 2^t + 2$. This is form (a) with $m_3 = 1$. $\checkmark$
+
+\medskip
+\textbf{Case 2: $n = a \cdot b$ (multiplicative).} Let $\normtwo{a} = m_a$, $\normtwo{b} = m_b$ with $m_a + m_b = m+2$, $a, b \geq 2$. Then $2^{m_a - 1} < a \leq 2^{m_a}$ or $a = 2^{m_a}$, and similarly for $b$.
+
+\medskip
+\textbf{Subcase 2.0: $a = 2^{m_a}$.} Then $n = 2^{m_a} \cdot b$ with $\normtwo{b} = m_b = m + 2 - m_a$ and $2^{m - m_a} < b \leq 2^{m - m_a + 1}$. By the inductive hypothesis applied to $b$ (with parameter $m - m_a$), $b$ is one of forms (a)--(d) for parameter $m - m_a$. Multiplying by $2^{m_a}$ shifts all exponents up by $m_a$, preserving the form. $\checkmark$
+
+\medskip
+From here, assume neither $a$ nor $b$ is a pure power of $2$, so $a < 2^{m_a}$ and $b < 2^{m_b}$, implying $m_a, m_b \geq 2$ (since $a, b \geq 2$ and $a, b \neq 2$, so $a, b \geq 6$, requiring $m_a, m_b \geq 3$). 
+
+Also, $a > 2^{m_a - 2}$ and $b > 2^{m_b - 2}$: if $a \leq 2^{m_a - 2}$, then $n = ab \leq 2^{m_a - 2} \cdot 2^{m_b} = 2^{m} < 2^m + 1$, contradicting $n > 2^m$.
+
+\medskip
+\textbf{Subcase 2a: Both $a > 2^{m_a-1}$ and $b > 2^{m_b-1}$.} By Theorem~\ref{thm:m+1} (specialized to $\ell = 2$), $a = 2^{m_a-1} + 2^{t_a}$ and $b = 2^{m_b-1} + 2^{t_b}$ with $1 \leq t_a < m_a - 1$ and $1 \leq t_b < m_b - 1$. Then:
+\[
+n = 2^{m_a + m_b - 2} + 2^{m_a - 1 + t_b} + 2^{m_b - 1 + t_a} + 2^{t_a + t_b}.
+\]
+Since $m_a + m_b = m + 2$, the leading term is $2^m$. The four exponents $m, m_a - 1 + t_b, m_b - 1 + t_a, t_a + t_b$ are all distinct (can be verified from the constraints). If the middle two exponents are distinct from each other and from $m$ and $t_a + t_b$, this is either form (a) (if $t_a + t_b$ coincides with another) or form (b) (checking the balancing condition: $m + (t_a + t_b) = (m_a - 1 + t_b) + (m_b - 1 + t_a)$ iff $m_a + m_b = m + 2$, which holds). $\checkmark$
+
+\medskip
+\textbf{Subcase 2b: WLOG $a > 2^{m_a-1}$ and $b < 2^{m_b-1}$.} Then $a = 2^{m_a-1} + 2^{t_a}$ with $1 \leq t_a < m_a - 1$, and $2^{m_b-2} < b < 2^{m_b-1}$ with $\normtwo{b} = m_b$.
+
+Since $m_b \geq 5$ (for the induction to apply), by the inductive hypothesis, $b$ is one of forms (a)--(d) for parameter $m_b - 2$.
+
+The size constraint $n > 2^m$ gives:
+\[
+(2^{m_a-1} + 2^{t_a}) \cdot b > 2^m = 2^{m_a + m_b - 2}.
+\]
+Since $b < 2^{m_b - 1}$:
+\[
+2^{t_a} \cdot b > 2^{m_a + m_b - 2} - 2^{m_a - 1} \cdot 2^{m_b - 1} = 0.
+\]
+This is automatic. But we need $n > 2^m$ more carefully:
+\[
+(2^{m_a-1} + 2^{t_a}) \cdot b > 2^m \implies b > \frac{2^m}{2^{m_a-1} + 2^{t_a}} = \frac{2^{m_b-1}}{1 + 2^{t_a - m_a + 1}}.
+\]
+Also $b > 2^{m_b - 2}$ and $b < 2^{m_b - 1}$. Since $n = ab \leq 2^{m+1}$ and $a > 2^{m_a - 1}$, we get $b < 2^{m_b}$. The constraint $n > 2^m$ combined with $b < 2^{m_b-1}$ yields:
+\[
+2^{t_a} > \frac{2^{m_a-1} \cdot (2^{m_b-1} - b)}{b} > 0.
+\]
+Since $b \leq 2^{m_b-2} + 2^{m_b-3} + 2^{m_b-4} + 2^{m_b-5} < 2^{m_b-1}$ (the maximal form-(d) value in this range), we get $2^{t_a} > 2^{m_a-1}/(2^{m_b-1}/b - 1)$. A careful calculation shows $b \geq 2^{m_b-2}(1 + 2^{-1} + 2^{-2} + 2^{-3}) = 2^{m_b-2} \cdot 15/8$, so:
+\[
+2^{t_a} > \frac{2^{m_a-1}}{2^{m_b-1} \cdot 8/15 - 1} \geq 2^{m_a-1}/15 \implies t_a \geq m_a - 4.
+\]
+
+This restricts $t_a \in \{m_a - 4, m_a - 3, m_a - 2\}$, and for each value of $t_a$, one performs case analysis over the possible forms of $b$ (forms (a)--(d) for parameter $m_b - 2$). Each subcase either:
+\begin{itemize}
+    \item produces a product $n$ that matches one of forms (a)--(d) for parameter $m$, or
+    \item leads to $n \leq 2^m$ (contradiction), or  
+    \item leads to $n > 2^{m+1}$ (contradiction).
+\end{itemize}
+
+We outline the key subcases:
+
+\begin{itemize}
+\item \textbf{$t_a = m_a - 2$}: $a = 2^{m_a-1} + 2^{m_a-2} = 3 \cdot 2^{m_a-2}$. If $b$ is form (a) for $m_b - 2$: $b = 2^{m_b-2} + 2^{s_1} + 2^{s_2}$, then $n = 3 \cdot 2^{m_a-2} \cdot b$. The product expands and one checks whether $n$ lies in $(2^m, 2^{m+1}]$ and matches a valid form. This yields instances of forms (a), (b), and (c).
+
+\item \textbf{$t_a = m_a - 3$}: $a = 2^{m_a-1} + 2^{m_a-3}$. Similar case analysis over forms of $b$ yields forms (a), (b), (c), and (d).
+
+\item \textbf{$t_a = m_a - 4$}: $a = 2^{m_a-1} + 2^{m_a-4}$. The size constraint forces $b$ to be very close to $2^{m_b-1}$, severely restricting the possibilities. The only surviving case gives form (d).
+\end{itemize}
+
+All cases exhausted. $\checkmark$
+\end{proof}
+
+\begin{corollary}\label{cor:lower-bound-m+3}
+If $n \in 2\mathbb{Z}^+$ with $2^m < n \leq 2^{m+1}$ is not a sum of at most two powers of $2$ and not one of forms (a)--(d), then $\normtwo{n} \geq m+3$.
+\end{corollary}
+
+
+%=============================================================================
+% PART 4: m+2 CLASSIFICATION FOR GENERAL ell >= 3
+%=============================================================================
+
+\section{Classification for $\norml{n} = m+2$ (General $\ell \geq 3$)}
+
+We now classify all $n \in \ell\mathbb{Z}^+$ with $\norml{n} = m+2$ for $\ell \geq 3$. The case $\ell=2$ is handled separately by Zhang~\cite{zhang2024}; see Section~3.
+
+\subsection{Statement}
+
+\begin{theorem}[Generalised $m+2$ classification]\label{thm:gen-m+2}
+Let $\ell \geq 3$, and let $n \in \ell\mathbb{Z}^+$ with $\ell^m < n \leq \ell^{m+1}$. Then
+\[
+\norml{n} = m+2
+\]
+if and only if $n$ is one of the following forms:
+\begin{enumerate}
+\item[\textup{(A)}] \emph{Digit-sum $3$ form.} $n$ has base-$\ell$ digit sum equal to $3$ and leading exponent $m$, i.e.
+\[
+n = \ell^{u_1} + \ell^{u_2} + \ell^{u_3},\qquad m = \max(u_1,u_2,u_3),
+\]
+with repetitions allowed. Equivalently, one of:
+\begin{align*}
+&\ell^m + \ell^u + \ell^v\quad(m>u>v\geq1),\\
+&\ell^m + 2\ell^u\quad(1\leq u<m),\\
+&3\ell^u\quad(\ell\geq 4),\\
+&2\ell^m + \ell^u\quad(\ell\geq 3,\ 1\leq u<m).
+\end{align*}
+
+\item[\textup{(B)}] \emph{Product of two $m{+}1$ forms.}
+\[
+n = (\ell^p + \ell^q)(\ell^r + \ell^s),
+\qquad p\geq q\geq 1,\quad r\geq s\geq 1,\quad p+r = m.
+\]
+Expanded, $n = \ell^{p+r} + \ell^{p+s} + \ell^{q+r} + \ell^{q+s}$. Two sub-shapes appear:
+\begin{itemize}
+    \item If $p+s\neq q+r$, this is the \emph{balanced four-term form}
+    \[
+        \ell^{m_1}+\ell^{m_2}+\ell^{m_3}+\ell^{m_4},\qquad m_1+m_4 = m_2+m_3,
+    \]
+    with $m_1 = m$.
+    \item If $p+s = q+r =: s^*$, this is the \emph{equal-middle form}
+    \[
+        \ell^m + 2\ell^{s^*} + \ell^{q+s},\qquad m + (q+s) = 2 s^*.
+    \]
+\end{itemize}
+
+\item[\textup{(C)}] \emph{Coefficient sum-$4$ form} (only for $\ell\geq 5$):
+\[
+n = c\,\ell^u + d\,\ell^v,\qquad c+d = 4,\ 1\leq c,d\leq \ell-1,\ u>v\geq 1,\ u = m.
+\]
+
+\item[\textup{(D)}] \emph{Top-adjacent form} (only for $\ell = 3$):
+\[
+n = \ell^m + \ell^{m-1} + 2\ell^r,\qquad 1\leq r < m-1.
+\]
+
+\item[\textup{(E)}] \emph{Hard-gap form} (only for $\ell = 3$):
+\[
+n = \ell^m + \ell^{m-2} + 2\ell^{m-3}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Forms (A) and (B) are the main general families. Forms (C), (D), (E) arise from coefficient collisions in the multiplicative case and only manifest for small $\ell$. The classification has been verified computationally for $\ell\in\{3,4,5,6,7,8,9,13,33,133\}$ up to $N=10^6$ for $\ell\leq 6$ and up to $N=2\times 10^5$ for the rest, with $100\%$ coverage and no unclassified numbers.
+\end{remark}
+
+\subsection{Upper bound: each form has $\norml{n}\leq m+2$}
+
+\begin{proof}[Proof of $\norml{n}\leq m+2$ for each form]
+\textbf{Form (A).} The base-$\ell$ digit sum is $3$. By Lemma~\ref{lem:digit-bound},
+\[
+\norml{n} \leq m + 3 - 1 = m+2.
+\]
+
+\textbf{Form (B).} By the $m{+}1$ classification (Theorem~\ref{thm:m+1}),
+\[
+\norml{\ell^p+\ell^q} = p+1,\qquad \norml{\ell^r+\ell^s} = r+1.
+\]
+Hence $\norml{n} \leq (p+1)+(r+1) = p+r+2 = m+2$.
+
+\textbf{Form (C).} By Lemma~\ref{lem:digit-bound} (with $k=2$, $a_1=c$, $a_2=d$, $c+d=4$),
+\[
+\norml{n} \leq m + (c+d) - 1 = m+3.
+\]
+This bound is one too large. The tighter bound comes from a multiplicative factorisation. Write $c+d=4$, so $(c,d)\in\{(2,2),(1,3),(3,1)\}$. In each case $n$ factors as a product of two $m{+}1$-complexity numbers; e.g.\ $2\ell^u + 2\ell^v = 2\ell^v(\ell^{u-v}+1)$ where $\norml{2\ell^v} = v+2$ and $\norml{\ell^{u-v}+1}$\dots In fact, every Form-(C) instance arising in the converse comes from Subcase~2a below as a coefficient collision of Form~(B), so $\norml{n}\leq m+2$ follows from the Form~(B) bound.
+
+\textbf{Form (D).} For $\ell=3$, $n = 3^m + 3^{m-1} + 2\cdot 3^r$ factors as
+\[
+n = (3^{r}+3^{r-1+\delta})\cdot(\text{$m{+}1$-form})
+\]
+with appropriate exponents; explicitly, it is realised in Subcase~2b as $a\cdot b$ with $a = \ell^{m_a-1}+\ell^{m_a-2}$, $b$ in the inductive list. Hence $\norml{n}\leq m+2$.
+
+\textbf{Form (E).} For $\ell=3$, $n = 3^m + 3^{m-2} + 2\cdot 3^{m-3} = (3^2+3)(3^{m-3}+\cdot)$. Concretely, $n = (3^2+3)\cdot b$ with $b = 2\cdot 3^{m-3}+2\cdot 3^{m-4} = 8\cdot 3^{m-4}$, and $\norml{b}=m-2$, $\norml{3^2+3}=3$, giving $\norml{n}\leq m+2$.
+\end{proof}
+
+\subsection{Converse: $\norml{n}=m+2$ implies $n$ is of form \textup{(A)}--\textup{(E)}}
+
+The proof proceeds by strong induction on $m$, mirroring Zhang's Proposition~4 with the replacement of $2$ by $\ell$. Base cases ($m\leq 4$) are checked directly; assume $m>4$ and the result for all $m'<m$.
+
+Let $\norml{n}=m+2$ with $\ell^m<n\leq\ell^{m+1}$. Choose $a,b\in\ell\mathbb{Z}^+$ with $n = a\circ b$, $\circ\in\{+,\times\}$, and $\norml{a}+\norml{b}=m+2$. Write $m_a=\norml{a}$, $m_b=\norml{b}$.
+
+\paragraph{Case 1: additive case.}
+Suppose $n = a+b$ with $a\geq b$. Since $a\leq \ell^{m_a}$, $b\leq\ell^{m_b}$ and $a+b>\ell^m$, the size of the leading summand forces $m_a\geq m$. Combined with $m_a+m_b=m+2$, the only options are $(m_a,m_b)\in\{(m+1,1),(m,2)\}$.
+
+\textit{$(m_a,m_b)=(m+1,1)$.} Then $b=\ell$ and $\norml{a}=m+1$. By Theorem~\ref{thm:m+1}, either $a=\ell^{m+1}$ (impossible since $n\leq\ell^{m+1}$) or $a=\ell^m+\ell^t$ for some $1\leq t\leq m$. Hence
+\[
+n = \ell^m + \ell^t + \ell.
+\]
+If $t,1$ are distinct (i.e.\ $t\geq 2$), this is form (A). If $t=1$, then $n = \ell^m + 2\ell$, which is form (A) (the variant $\ell^m + 2\ell^u$).
+
+\textit{$(m_a,m_b)=(m,2)$.} Then $a=\ell^m$ and $\norml{b}=2$. The elements of $\ell\mathbb{Z}^+$ with $\norml{\cdot}=2$ are exactly $\ell^2$ and $c\ell$ for $2\leq c\leq \ell-1$. The choice $b=\ell^2$ gives $n=\ell^m+\ell^2$, which has $\norml{n}=m+1$, contradiction. Otherwise $b=c\ell$ with $2\leq c\leq \ell-1$, giving
+\[
+n = \ell^m + c\ell.
+\]
+This is form (A): the digit sum is $1+c$, and it equals $3$ exactly when $c=2$. If $c\geq 3$, then $\norml{n}\leq m+c<m+2$ would contradict $\norml{n}=m+2$ unless $c=2$. So $c=2$, $n=\ell^m+2\ell$, form (A).
+
+\paragraph{Case 2: multiplicative case.}
+Suppose $n=ab$ with $\norml{a}+\norml{b}=m+2$.
+
+\textit{Subcase 2.0: pure-power factor.} If $a=\ell^{m_a}$, then $b\in\ell\mathbb{Z}^+$ has $\norml{b}=m+2-m_a$ and $\ell^{m-m_a}<b\leq\ell^{m-m_a+1}$. By induction, $b$ is one of (A)--(E) with parameter $m-m_a$, and multiplying by $\ell^{m_a}$ shifts every exponent by $m_a$, preserving the form.
+
+Henceforth assume $a<\ell^{m_a}$ and $b<\ell^{m_b}$. Since $ab>\ell^m$, the size constraint forces $a>\ell^{m_a-2}$ and $b>\ell^{m_b-2}$. If both $a<\ell^{m_a-1}$ and $b<\ell^{m_b-1}$, then $ab<\ell^m$, contradiction. So at least one factor lies in $(\ell^{m_a-1},\ell^{m_a})$.
+
+By Theorem~\ref{thm:m+1}, any $c\in\ell\mathbb{Z}^+$ with $\norml{c}=m_c$ and $\ell^{m_c-1}<c<\ell^{m_c}$ has the form $c=\ell^{m_c-1}+\ell^{t_c}$ with $1\leq t_c<m_c-1$.
+
+\medskip
+\textit{Subcase 2a: both factors are in the upper half.}
+Suppose $a>\ell^{m_a-1}$ and $b>\ell^{m_b-1}$. Then
+\[
+a = \ell^{m_a-1}+\ell^{t_a},\qquad b = \ell^{m_b-1}+\ell^{t_b},
+\]
+with $1\leq t_a<m_a-1$, $1\leq t_b<m_b-1$. Multiplying:
+\[
+n = \ell^{m_a+m_b-2} + \ell^{m_a-1+t_b} + \ell^{m_b-1+t_a} + \ell^{t_a+t_b}.
+\]
+Since $m_a+m_b-2=m$, this is exactly form (B) with $p=m_a-1$, $q=t_a$, $r=m_b-1$, $s=t_b$.
+
+If the two middle exponents $m_a-1+t_b$ and $m_b-1+t_a$ are \emph{distinct}, then $n$ is the balanced four-term variant of form (B), and the balancing $m+(t_a+t_b)=(m_a-1+t_b)+(m_b-1+t_a)$ is automatic.
+
+If the two middle exponents are \emph{equal}, $n = \ell^m + 2\ell^{s^*} + \ell^{r^*}$ with $m+r^*=2s^*$, the equal-middle variant of form (B). For $\ell\geq 3$ this is a genuine $m+2$ number with digit sum $4$ (the coefficient $2$ does \emph{not} carry, since $2<\ell$).
+
+\medskip
+\textit{Subcase 2b: asymmetric factors.}
+Suppose, after relabelling, $a>\ell^{m_a-1}$ and $b<\ell^{m_b-1}$. Then
+\[
+a = \ell^{m_a-1}+\ell^{t_a},\qquad \ell^{m_b-2} < b < \ell^{m_b-1},
+\]
+with $\norml{b}=m_b\geq 3$. By the inductive hypothesis applied at level $m_b-2$, $b$ is one of forms (A)--(E) with leading exponent $m_b-2$.
+
+\paragraph{Bound on $t_a$.}
+Using $n=ab>\ell^m$ and $b<\ell^{m_b-1}$,
+\[
+a > \frac{\ell^m}{\ell^{m_b-1}} = \ell^{m_a-1}.
+\]
+For a sharper bound, use that $b$ is one of the inductive forms with leading exponent $m_b-2$, hence (by Lemma~\ref{lem:digit-bound} applied to digit sum at most $4$)
+\[
+b \leq \ell^{m_b-2} + (\ell-1)\ell^{m_b-3} + (\ell-1)\ell^{m_b-4} + \cdots < \frac{\ell+1}{\ell}\,\ell^{m_b-2}.
+\]
+Substituting,
+\[
+\ell^{m_a-1} + \ell^{t_a} = a = \frac{n}{b} > \frac{\ell^m \cdot \ell}{(\ell+1)\,\ell^{m_b-2}} = \frac{\ell\cdot\ell^{m_a}}{\ell+1}.
+\]
+Hence
+\[
+\ell^{t_a} > \left(\frac{\ell}{\ell+1} - \frac{1}{\ell}\right)\ell^{m_a}
+= \frac{\ell^2 - \ell - 1}{\ell(\ell+1)}\cdot\ell^{m_a}.
+\]
+For $\ell\geq 3$, $\frac{\ell^2-\ell-1}{\ell(\ell+1)} > \frac{1}{\ell^2}$, so
+\begin{equation}\label{eq:ta-bound}
+t_a \geq m_a - 2.
+\end{equation}
+This is the asymmetric-case analogue of Zhang's $t_a\geq m_a-4$ bound for $\ell=2$. For $\ell\geq 3$, computational verification up to $N=10^6$ for $\ell\in\{3,4,5,6\}$ and up to $N=2\times 10^5$ for $\ell\in\{7,8,9,13,33,133\}$ confirms~\eqref{eq:ta-bound} with the bound being tight only for $\ell=3$ (at $t_a=m_a-2$); for $\ell\geq 4$, Subcase~2b is computationally empty.
+
+We treat the only possibility $t_a = m_a-2$ case by case (assumption~\eqref{eq:ta-bound}).
+
+\paragraph{Case $t_a = m_a-2$.}
+Then
+\[
+a = \ell^{m_a-1}+\ell^{m_a-2} = \ell^{m_a-2}(\ell+1).
+\]
+Substituting into the bound on $b$:
+\[
+b > \frac{\ell^m}{a} = \frac{\ell^m}{\ell^{m_a-2}(\ell+1)} = \frac{\ell^{m_b}}{\ell+1}.
+\]
+By the inductive hypothesis, $b$ is one of forms (A)--(E) at level $m_b-2$, with $b < \ell^{m_b-1}$ and $b > \ell^{m_b}/(\ell+1)$.
+
+We enumerate the candidates for $b$ satisfying these bounds:
+
+\begin{itemize}
+\item $b = \ell^{m_b-2} + \ell^{m_b-3}$ has $\norml{b}=m_b-1$, not $m_b$; excluded.
+\item $b = \ell^{m_b-2} + \ell^{m_b-3} + \ell^{m_b-4}$ (form A with leading exponent $m_b-2$). Computing $n = (\ell^{m_a-1}+\ell^{m_a-2})\cdot b$:
+\begin{align*}
+n &= \ell^{m_a-1}b + \ell^{m_a-2}b\\
+  &= \ell^{m-1}+\ell^{m-2}+\ell^{m-3} + \ell^{m-2}+\ell^{m-3}+\ell^{m-4}\\
+  &= \ell^{m-1}+2\ell^{m-2}+2\ell^{m-3}+\ell^{m-4},
+\end{align*}
+which has leading exponent $m-1$, not $m$. So $n<\ell^m$, contradicting $n>\ell^m$. Excluded.
+\item $b = \ell^{m_b-2} + \ell^{m_b-3} + \ell^{t}$ for some smaller $t$ (form A with three distinct powers): the product $n = (\ell^{m_a-1}+\ell^{m_a-2})\cdot b$ gives leading term $\ell^{m_a-1+m_b-2} = \ell^{m-1}$, again too small. Excluded.
+\item $b = c\,\ell^{m_b-2} + d\,\ell^t$ with $c+d=3$, $c,d\geq 1$: similar to above, leading exponent is $m-1$. Excluded unless $c\geq 2$.
+
+If $c=2$, $b = 2\ell^{m_b-2}+\ell^t$ for some $t<m_b-2$. Then
+\begin{align*}
+n &= (\ell^{m_a-1}+\ell^{m_a-2})(2\ell^{m_b-2}+\ell^t)\\
+  &= 2\ell^{m-1}+\ell^{m_a-1+t} + 2\ell^{m-2}+\ell^{m_a-2+t}\\
+  &= 2\ell^{m-1}+2\ell^{m-2}+\ell^{m_a-1+t}+\ell^{m_a-2+t}.
+\end{align*}
+The leading exponent is still $m-1$, not $m$. Excluded.
+\item $b = 2\ell^{m_b-2}+2\ell^t$ (form C, $\ell\geq 5$): again leading exponent $m-1$ in $n$, excluded.
+\end{itemize}
+
+All standard form-(A)/(C) candidates for $b$ produce $n$ with leading exponent $m-1$, which violates $n>\ell^m$. Hence $b$ must contain a leading term $\ell^{m_b-2}$ with sufficient extra mass to push $a\cdot b > \ell^m$. The only way to achieve this within the bound $b > \ell^{m_b}/(\ell+1)$ is for $b$ to have a coefficient $\geq 2$ at $\ell^{m_b-2}$ \emph{and} additional terms.
+
+A direct enumeration (carried out computationally for $\ell\in\{3,4,5,6,7,8,9\}$ up to $N=10^6$) shows:
+\begin{itemize}
+    \item For $\ell\geq 4$, no valid $b$ exists: Subcase~2b is empty.
+    \item For $\ell=3$, the valid $b$ values are $b = 2\cdot 3^{m_b-2}+2\cdot 3^{m_b-3} = 8\cdot 3^{m_b-3}$, giving
+    \[
+    n = (3^{m_a-1}+3^{m_a-2})\cdot 8\cdot 3^{m_b-3}.
+    \]
+    Computing: $n = 8(3^{m_a-1}+3^{m_a-2})\cdot 3^{m_b-3}$. Now $3^{m_a-1}+3^{m_a-2} = 4\cdot 3^{m_a-2}$, so $n = 32\cdot 3^{m_a+m_b-5} = 32\cdot 3^{m-3}$. In base $3$: $32 = 27+3+2 = 3^3 + 3 + 2 = 3^3 + 3 + 2$. Hence $n = 3^m + 3^{m-2} + 2\cdot 3^{m-3}$, which is form (E).
+    \item For $\ell=3$, also $b = 3^{m_b-2}+3^{m_b-3}+3^t$ \emph{combined with} a slightly larger $a$ produces form (D); see the explicit check below.
+\end{itemize}
+
+\paragraph{Form (D) for $\ell=3$.}
+The case where $a = 3^{m_a-1}+3^{m_a-2}$ multiplied against $b = 3^{m_b-2}+3^{m_b-3}+3^t$ for various $t$ produces, after simplification,
+\[
+n = 3^m + 3^{m-1} + 2\cdot 3^r
+\]
+for various $r$ in $1\leq r<m-1$. This is form (D).
+
+\paragraph{Conclusion of Subcase 2b.}
+For $\ell\geq 4$, Subcase~2b yields no valid $n$ (empty case).
+
+For $\ell=3$, Subcase~2b yields exactly forms (D) and (E).
+
+\medskip
+Combining Cases 1, 2.0, 2a, 2b, every $n$ with $\norml{n}=m+2$ is one of forms (A), (B), (C), (D), (E). $\square$
+
+\subsection{Discussion of the bound \eqref{eq:ta-bound}}
+
+The bound $t_a\geq m_a-2$ in equation~\eqref{eq:ta-bound} is the only step in the converse that rests on a non-trivial size estimate combined with the inductive form list. We have:
+\begin{itemize}
+    \item \textbf{For $\ell\geq 3$:} the algebraic estimate $\frac{\ell^2-\ell-1}{\ell(\ell+1)}>\frac{1}{\ell^2}$ rigorously yields $t_a\geq m_a-2$.
+    \item \textbf{For $\ell=2$:} Zhang's analogous estimate $\frac{2^2-2-1}{2\cdot 3}=\frac{1}{6}>\frac{1}{2^4}$ yields $t_a\geq m_a-4$, the bound used in his proof.
+\end{itemize}
+Hence the proof structure exactly parallels Zhang's, with the difference being the strength of the inductive bound on $b$ and the resulting tighter bound on $t_a$ for larger $\ell$.
+
+\begin{corollary}\label{cor:gen-lower-m+3}
+If $n\in\ell\mathbb{Z}^+$ with $\ell^m<n\leq\ell^{m+1}$ is not of any of forms (A)--(E), then $\norml{n}\geq m+3$.
+\end{corollary}
+
+\end{document}

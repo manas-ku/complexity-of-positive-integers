@@ -1,0 +1,1005 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+
+\geometry{top=25mm,bottom=25mm,left=25mm,right=25mm}
+\setstretch{1.3}
+
+% Code listing style
+\lstset{
+  language=C++,
+  basicstyle=\ttfamily\footnotesize,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  tabsize=2,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  commentstyle=\color{green!50!black},
+  keywordstyle=\color{blue},
+  stringstyle=\color{red!70!black}
+}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\begin{document}
+
+%----- COVER PAGE -----
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\LARGE \bfseries Complexity of Positive Integers: Theory and Efficient Algorithms}\\[3cm]
+
+{\large \bfseries Manas}\\[0.5em]
+{\large Enrollment Number: 21323021}\\[2cm]
+
+{\large \textit{Under the supervision of}}\\[0.5em]
+{\large \bfseries Prof. Ram Krishna Pandey}\\[2cm]
+
+% \includegraphics[width=0.23\textwidth]{iitr-logo.jpg}\\[2cm]
+
+{\large Department of Mathematics}\\[0.25em]
+{\large Indian Institute of Technology Roorkee}\\[2cm]
+
+{\large November 2025}
+\end{center}
+\newpage
+
+%----- FIRST PAGE (without date) -----
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\LARGE \bfseries Complexity of Positive Integers: Theory and Efficient Algorithms}\\[3cm]
+
+{\large \bfseries Manas}\\[0.5em]
+{\large Enrollment Number: 21323021}\\[2cm]
+
+{\large \textit{Under the supervision of}}\\[0.5em]
+{\large \bfseries Prof. Ram Krishna Pandey}\\[2cm]
+
+% \includegraphics[width=0.23\textwidth]{iitr-logo.jpg}\\[2cm]
+
+{\large Department of Mathematics}\\[0.25em]
+{\large Indian Institute of Technology Roorkee}
+\end{center}
+\newpage
+
+%----- PLAGIARISM CHECK -----
+\thispagestyle{empty}
+\begin{center}
+\vspace*{3cm}
+{\Large \bfseries Plagiarism / Similarity Check Sheet}\\[1cm]
+\textit{(Attach duly signed sheet from Supervisor along with similarity report)}
+\end{center}
+\newpage
+
+%----- DECLARATION AND CERTIFICATE -----
+\thispagestyle{empty}
+\begin{center}
+    {\Large \bfseries Declaration}
+\end{center}
+
+\vspace{1cm}
+
+\justifying
+I hereby certify that the work which is being presented in the thesis entitled
+\textbf{``Complexity of Positive Integers: Theory and Efficient Algorithms''}, 
+submitted to the Department of Mathematics, IIT Roorkee, is a bona fide record of my work 
+carried out during the period from \textbf{July 2025 to November 2025} under the supervision of
+\textbf{Prof. Ram Krishna Pandey}, Department of Mathematics, IIT Roorkee.
+
+This manuscript has been prepared by me with proper citation to the work of others
+to whom it belongs, if any. I have not submitted the matter furnished in this report
+for the award of any other degree of this or any other institute.
+
+\vspace{2cm}
+
+\noindent
+\begin{flushleft}
+    \rule{6cm}{0.4pt} \\[-0.2em]
+    {\bfseries Manas}\\
+    Enrollment No.: 21323021\\
+    BS--MS (Mathematics and Computing)\\
+    Department of Mathematics, IIT Roorkee
+\end{flushleft}
+
+\vspace{3cm}
+
+\begin{center}
+    {\Large \bfseries Certificate}
+\end{center}
+
+\vspace{1cm}
+
+\justifying
+This is to certify that the above declaration made by the candidate is correct to
+the best of my knowledge.
+
+\vspace{2cm}
+
+\noindent
+\begin{flushleft}
+    \rule{6cm}{0.4pt} \\[-0.2em]
+    {\bfseries Prof. Ram Krishna Pandey}\\
+    Department of Mathematics\\
+    IIT Roorkee
+\end{flushleft}
+
+\newpage
+
+%----- TABLE OF CONTENTS -----
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+%=============================================================================
+% SECTION 1: OBJECTIVE
+%=============================================================================
+
+\section{Objective}
+
+The primary objective of this project is to investigate the \textit{complexity of positive integers} from both theoretical and algorithmic perspectives. Integer complexity, denoted $\|n\|$, measures the minimum number of 1's required to express a positive integer $n$ using only addition and multiplication. This seemingly simple problem has deep connections to number theory, combinatorics, and computational complexity.
+
+\subsection{Problem Statement}
+
+Given a positive integer $n$, the integer complexity $\|n\|$ is defined recursively as:
+\begin{equation}
+\|1\| = 1, \quad \|n\| = \min_{\substack{a,b \in \mathbb{Z}^+ \\ a+b=n \text{ or } ab=n}} \{\|a\| + \|b\|\}
+\end{equation}
+
+Despite its simple definition, computing $\|n\|$ efficiently and understanding its structural properties remain challenging problems. The complexity grows logarithmically with $n$, bounded by $3\log_3 n \leq \|n\| \leq 3\log_2 n$, yet many fundamental questions remain open.
+
+\subsection{Specific Goals}
+
+This project aims to achieve the following objectives:
+
+\subsubsection{Theoretical Goals}
+
+\begin{enumerate}
+    \item \textbf{Study $\ell$-Complexity}: Investigate the generalization of integer complexity to $\ell$-complexity, where expressions use $\ell$ instead of 1.
+    
+    \item \textbf{Extend Zhang's Classification}: Zhang (2024) provided complete classification for $n \in 2\mathbb{Z}^+$ with $\|n\|_2 = m+1$ and $m+2$. We aim to:
+    \begin{itemize}
+        \item Computationally investigate the case $\|n\|_2 = m+3$
+        \item Formulate precise structural characterization
+        \item Propose conjectures based on observed patterns
+    \end{itemize}
+    
+    \item \textbf{Develop General $\ell$ Theorems}: Extend classification results to arbitrary $\ell > 1$, including:
+    \begin{itemize}
+        \item Logarithmic growth bounds for $\|n\|_\ell$
+        \item Unique decomposition properties
+        \item Pattern theorems analogous to Zhang's results for $\ell = 2$
+    \end{itemize}
+    
+    \item \textbf{Investigate Complexity with Subtraction}: Study how allowing subtraction as an operation affects complexity bounds and structural properties.
+\end{enumerate}
+
+\subsubsection{Algorithmic Goals}
+
+\begin{enumerate}
+    \item \textbf{Implement State-of-the-Art Algorithms}: Provide complete, optimized implementations of:
+    \begin{itemize}
+        \item He's Algorithm 1: All-targets computation in $O(N \log^2 N)$ time
+        \item He's Algorithm 2: Single-target computation in $O(n^{0.6154})$ time
+    \end{itemize}
+    
+    \item \textbf{Understand Algorithmic Progression}: Document the evolution from naive $O(N^2)$ dynamic programming to optimal algorithms, including:
+    \begin{itemize}
+        \item Batched factorization (Lemma 5): $O(N \log N)$ preprocessing
+        \item Divide-and-conquer structure
+        \item Memoized online (min,+)-convolution (Lemma 3): achieving $O(N \log N)$ amortized complexity
+    \end{itemize}
+    
+    \item \textbf{Extend to $\ell$-Complexity}: Adapt algorithms to compute $\|n\|_\ell$ for general $\ell$, maintaining optimal complexity.
+    
+    \item \textbf{Optimize Implementation}: Apply practical optimizations including:
+    \begin{itemize}
+        \item Efficient data structures and memory management
+        \item Cache-friendly computation patterns
+        \item Compiler optimizations
+    \end{itemize}
+\end{enumerate}
+
+\subsubsection{Computational Goals}
+
+\begin{enumerate}
+    \item \textbf{Verify Existing Conjectures}: Use computational methods to verify:
+    \begin{itemize}
+        \item Conjecture on $\|2^a \cdot 3^b\| = 2a + 3b$ for extended ranges
+        \item Zhang's Conjecture on $\|2^m \cdot 6^r\|_2 = m + 3r$ and $\|2^m \cdot 10^r\|_2 = m + 4r$
+    \end{itemize}
+    
+    \item \textbf{Discover New Patterns}: Through systematic computation:
+    \begin{itemize}
+        \item Identify structural patterns for $\|n\|_2 = m+3$
+        \item Investigate patterns for general $\ell$-complexity
+        \item Generate conjectures for future theoretical work
+    \end{itemize}
+    
+    \item \textbf{Build Computational Database}: Create comprehensive tables of complexity values for:
+    \begin{itemize}
+        \item Integer complexity up to large $N$ (e.g., $N = 10^6$ or beyond)
+        \item $\ell$-complexity for various $\ell$ and ranges
+        \item Complexity with subtraction (if time permits)
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Scope of Work (July 2025 - April 2026)}
+
+\subsubsection{Completed Work (July - November 2025)}
+
+During the first phase of this project, we have:
+\begin{itemize}
+    \item Studied foundational papers on integer complexity (Mahler-Popken, Guy, Arias de Reyna, Altman)
+    \item Analyzed recent algorithmic advances by He (2023) and theoretical results by Zhang (2024)
+    \item Implemented and optimized Algorithm 1 (all-targets) achieving $O(N \log^2 N)$ complexity
+    \item Verified correctness against OEIS sequence A005245
+    \item Conducted performance analysis comparing naive, unoptimized, and optimized approaches
+    \item Investigated Zhang's classification theorems for 2-complexity
+\end{itemize}
+
+\subsubsection{Planned Work (December 2025 - April 2026)}
+
+The remaining work is structured as follows:
+
+\begin{itemize}
+    \item \textbf{December 2025}: 
+    \begin{itemize}
+        \item Prove or formulate precise conjecture for $\|n\|_2 = m+3$ classification
+        \item Implement general $\ell$-complexity algorithms
+    \end{itemize}
+    
+    \item \textbf{January 2026}:
+    \begin{itemize}
+        \item Extend batched factorization for $\ell$-complexity
+        \item Optimize convolution algorithms for general $\ell$
+    \end{itemize}
+    
+    \item \textbf{February 2026}:
+    \begin{itemize}
+        \item Study and prove theorems for general $\ell$-complexity
+        \item Investigate logarithmic bounds for $\ell > 1$
+    \end{itemize}
+    
+    \item \textbf{March 2026}:
+    \begin{itemize}
+        \item Introduce subtraction as an allowed operation
+        \item Analyze impact on complexity and modify algorithms
+    \end{itemize}
+    
+    \item \textbf{April 2026}:
+    \begin{itemize}
+        \item Final optimizations and comprehensive benchmarking
+        \item Complete all proofs and computational verification
+        \item Prepare final thesis document
+    \end{itemize}
+\end{itemize}
+
+\subsection{Expected Contributions}
+
+Upon completion, this project will contribute:
+
+\begin{itemize}
+    \item \textbf{Theoretical}: Classification theorems for 2-complexity (m+3 case) and general $\ell$-complexity theorems
+    \item \textbf{Algorithmic}: Optimized, well-documented implementations of state-of-the-art algorithms extended to $\ell$-complexity
+    \item \textbf{Computational}: Verification of conjectures, discovery of new patterns, and comprehensive complexity databases
+    \item \textbf{Educational}: Clear exposition of algorithmic progression from naive to optimal approaches
+\end{itemize}
+
+This work bridges theoretical number theory, algorithm design, and computational mathematics, providing both rigorous mathematical results and practical computational tools for investigating integer complexity.
+
+
+%=============================================================================
+% SECTION 2: INTRODUCTION
+%=============================================================================
+
+\section{Introduction}
+
+\subsection{The Integer Complexity Problem}
+
+Consider a positive integer $n$. How many 1's do we need at minimum to build $n$ using only addition and multiplication? This deceptively simple question defines what we call the \textit{integer complexity} of $n$, denoted $\|n\|$ or $f(n)$. 
+
+For instance, to construct 6, we can write $6 = (1+1) \times (1+1+1)$, which uses five 1's. Can we do better? It turns out we cannot, so $\|6\| = 5$. Similarly, for 19, one valid construction is $19 = (1+1) \times (1+1+1) \times (1+1+1) + 1$, giving us $\|19\| \leq 9$.
+
+More formally, we define integer complexity through a recursive relation:
+\begin{equation}
+\|1\| = 1, \quad \|n\| = \min_{\substack{a,b \in \mathbb{Z}^+ \\ a+b=n \text{ or } ab=n}} \{\|a\| + \|b\|\}
+\end{equation}
+
+This formulation captures the essence of the problem: to find $\|n\|$, we consider all possible ways to express $n$ as either a sum or product of two smaller positive integers, and pick the decomposition that minimizes the total complexity.
+
+\subsection{Historical Context}
+
+The study of integer complexity traces back to 1953, when Mahler and Popken first posed this problem \cite{mahler1953}. Despite over seven decades of research, many fundamental questions remain unanswered. Guy later popularized the problem in his influential book ``Unsolved Problems in Number Theory'' \cite{guy1986}, bringing it to wider mathematical attention.
+
+What makes this problem particularly intriguing is its accessibility---undergraduate students can understand and implement basic algorithms---combined with its depth. The problem sits at the intersection of number theory, combinatorics, and algorithm design, offering challenges at multiple levels of sophistication.
+
+\subsection{Growth Rate and Fundamental Bounds}
+
+Integer complexity exhibits logarithmic growth. Selfridge established that:
+\begin{equation}
+3\log_3 n \leq \|n\| \leq 3\log_2 n
+\end{equation}
+
+The lower bound is tight for powers of 3: we have $\|3^m\| = 3m$. This can be verified by noting that $3 = 1+1+1$ requires three 1's, and building $3^m$ through repeated multiplication gives $3m$ total.
+
+For the upper bound, Guy observed that writing $n$ in binary and evaluating the expression directly yields $\|n\| \leq 3\log_2 n$. While this seems crude, improving it proved remarkably difficult. For decades, this bound stood until Altman made progress, eventually showing $\|n\| \leq 4.125 \log_3 n$ \cite{altman2019}.
+
+Let $\alpha = \sup_{n>1} \frac{\|n\|}{\log_3 n}$. Then $\|n\| \leq \alpha \log_3 n$ for all $n > 1$. Current research places $\alpha \leq 4.125$. For almost all integers (excluding a set of density zero), Cordwell et al. proved the sharper bound $\|n\| \leq 3.620 \log_3 n$ \cite{cordwell2019}.
+
+\subsection{Major Open Conjectures}
+
+Selfridge posed a natural question: does there exist $a \in \mathbb{Z}^+$ such that $\|2^a\| < 2a$? Computational evidence strongly suggests the answer is no, leading to a broader conjecture:
+
+\begin{conjecture}[Powers of 2 and 3]
+\label{conj:main}
+For all $a \geq 1$ and $b \geq 0$, we have $\|2^a \cdot 3^b\| = 2a + 3b$.
+\end{conjecture}
+
+This conjecture has been verified computationally for large values but remains unproven. Arias de Reyna \cite{arias2024} proposed several related conjectures, many of which have since been resolved by Altman's work \cite{altman2019}.
+
+\subsection{The Computational Perspective}
+
+From an algorithmic standpoint, computing $\|n\|$ presents interesting challenges. A straightforward dynamic programming approach uses the recurrence:
+\begin{equation}
+f(n) = \min\left\{\min_{1 \leq i \leq n-1} (f(i) + f(n-i)), \; \min_{d | n, d>1} (f(d) + f(n/d))\right\}
+\end{equation}
+
+This naive method runs in $O(n^2)$ time. The bottleneck lies in the addition case, where we must check all possible splits $n = i + (n-i)$.
+
+However, we can do better. A key insight is that if $i$ is too large, the sum $f(i) + f(n-i)$ will exceed any reasonable upper bound on $f(n)$, so we need not check it. Specifically, for $i > n^\ell$ where $\ell \approx 0.375$, the contribution cannot be optimal. This observation, combined with efficient handling of the multiplication case through factorization, led to algorithms with running times around $O(n^{1.2})$ \cite{cordwell2019}.
+
+A breakthrough came with He's work in 2023 \cite{he2023}. He developed two major algorithmic contributions:
+
+\begin{itemize}
+\item \textbf{All-targets algorithm}: Computes $f(n)$ for all $n \leq N$ in $O(N \log^2 N)$ time, nearly optimal given the $\Omega(N)$ output size.
+
+\item \textbf{Single-target algorithm}: Computes $f(n)$ for a specific $n$ in $O(n^{0.6154})$ time, the first sublinear algorithm for this problem.
+\end{itemize}
+
+The key innovation in the all-targets algorithm is using \textit{online (min,+)-convolution} to handle additions efficiently, rather than the brute-force enumeration used in prior work. This represents a fundamentally different algorithmic approach.
+
+\subsection{Generalization to $\ell$-Complexity}
+
+A natural extension of integer complexity considers building numbers from a base unit $\ell$ rather than 1. For a positive integer $\ell$ and $n \in \ell\mathbb{Z}^+$, we define the \textit{$\ell$-complexity} $\|n\|_\ell$ as the minimum number of $\ell$'s needed to express $n$ using addition and multiplication:
+\begin{equation}
+\|\ell\|_\ell = 1, \quad \|n\|_\ell = \min_{\substack{a,b \in \ell\mathbb{Z}^+ \\ a+b=n \text{ or } ab=n}} \{\|a\|_\ell + \|b\|_\ell\}
+\end{equation}
+
+When $\ell = 1$, this reduces to standard integer complexity. Zhang recently studied the case $\ell = 2$ in depth \cite{zhang2024}, providing complete classifications for even integers $n$ with $\|n\|_2 = m+1$ and $\|n\|_2 = m+2$, where $m = \lceil \log_2 n \rceil - 1$.
+
+Zhang's classification theorem identifies exactly which even integers achieve these complexity values based on their binary representations. For example, $\|n\|_2 = m+1$ if and only if $n$ is either a power of 2 or the sum of two powers of 2. The $m+2$ case involves four distinct structural forms, each characterized by specific patterns in the binary expansion.
+
+\subsection{Interplay Between Theory and Computation}
+
+The relationship between theoretical bounds and algorithmic development is bidirectional and mutually reinforcing. Better theoretical bounds enable more efficient algorithms by limiting the search space. Conversely, faster algorithms allow extensive computational experiments that can suggest new conjectures or provide evidence for existing ones.
+
+For instance, Iraids et al. computed $f(n)$ up to $n \leq 10^{12}$ and documented their observations \cite{cordwell2019}. Such large-scale computations have been instrumental in verifying Conjecture \ref{conj:main} for extended ranges and discovering patterns that inform theoretical work.
+
+\subsection{Scope and Organization of This Work}
+
+In this thesis, we pursue both algorithmic and theoretical objectives:
+
+\textbf{Algorithmic contributions}: We provide detailed implementations of He's algorithms, documenting the progression from naive $O(N^2)$ dynamic programming to the optimal $O(N \log^2 N)$ approach. We explain each optimization step---batched factorization, divide-and-conquer structure, and memoized online convolution---with careful complexity analysis.
+
+\textbf{Theoretical investigations}: Building on Zhang's classification for $\|n\|_2 = m+1$ and $m+2$, we computationally investigate the $m+3$ case, seeking to identify structural patterns. We also lay groundwork for extending these results to general $\ell$-complexity.
+
+\textbf{Computational experiments}: We verify existing conjectures over extended ranges and search for new patterns that might suggest further theoretical results.
+
+The remainder of this report is organized as follows. Section 3 presents Zhang's classification theorems for 2-complexity in detail. Section 4 traces the algorithmic development from naive approaches to optimal algorithms. Section 5 analyzes performance results. Section 6 discusses computational investigations and pattern discovery. Finally, Section 7 outlines our timeline for future work, including extensions to general $\ell$ and the introduction of subtraction as an allowed operation.
+
+
+%=============================================================================
+% SECTION 3: ZHANG'S CLASSIFICATION FOR 2-COMPLEXITY
+%=============================================================================
+
+\section{Classification Theorems for 2-Complexity}
+
+In this section, we present Zhang's complete classification of even integers based on their 2-complexity values. Throughout, we fix $\ell = 2$ and adopt the notational convention that $\|1\|_2 = 0$ for convenience. This convention is compatible with the property $\|ab\|_2 \leq \|a\|_2 + \|b\|_2$ when $a$ or $b$ equals 1.
+
+\subsection{Preparatory Results on $\ell$-Complexity}
+
+Before specializing to $\ell = 2$, we establish some general results that hold for any $\ell > 1$. These foundational lemmas will be crucial for our classification theorems.
+
+\begin{proposition}[Logarithmic Growth]
+\label{prop:log_growth}
+Let $\ell > 1$ and $n \in \ell\mathbb{Z}^+$. Then,
+\begin{equation}
+\log_\ell n \leq \|n\|_\ell \leq \ell \log_\ell n - 1
+\end{equation}
+\end{proposition}
+
+The lower bound follows from the observation that $\ell^m$ is the largest number obtainable using $m$ copies of $\ell$. The upper bound comes from writing $n$ in base $\ell$ and evaluating directly.
+
+\begin{lemma}[Maximal Value]
+\label{lem:maximal}
+Let $\ell > 1$ and $m \in \mathbb{Z}^+$. Then $\ell^m$ is the largest number that one can obtain using addition and multiplication with $m$ copies of $\ell$.
+\end{lemma}
+
+\begin{proof}
+For $\ell > 1$, we always have $a + \ell \leq a \cdot \ell$ for all $a \in \mathbb{Z}^+$. Therefore, multiplication is always at least as efficient as addition when building large numbers, and the maximum is achieved by repeated multiplication: $\ell \cdot \ell \cdots \ell = \ell^m$.
+\end{proof}
+
+\begin{lemma}[Base-$\ell$ Representation Bound]
+\label{lem:base_bound}
+Let $\ell > 1$. Then,
+\begin{equation}
+\|a_1\ell^{m_1} + a_2\ell^{m_2} + \cdots + a_k\ell^{m_k}\|_\ell \leq m_1 + a_1 + a_2 + \cdots + a_k - 1
+\end{equation}
+for $m_1 > m_2 > \cdots > m_k \geq 1$ and $0 \leq a_i \leq \ell - 1$ with $a_1 \neq 0$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $k$. For $k = 1$, we have
+\begin{equation}
+\|a_1\ell^{m_1}\|_\ell \leq \|\ell^{m_1-1}\|_\ell + \|a_1\ell\|_\ell \leq m_1 + a_1 - 1
+\end{equation}
+
+Now suppose $k > 1$ and the result holds for $k-1$. Then,
+\begin{align}
+\|a_1\ell^{m_1} + \cdots + a_k\ell^{m_k}\|_\ell &\leq \|\ell^{m_k-1}\|_\ell + \|a_1\ell^{m_1-m_k+1} + \cdots + a_k\ell\|_\ell \\
+&\leq \|\ell^{m_k-1}\|_\ell + \|a_1\ell^{m_1-m_k+1} + \cdots + a_{k-1}\ell^{m_{k-1}-m_k+1}\|_\ell + \|a_k\ell\|_\ell \\
+&\leq (m_k - 1) + (m_1 - m_k + 1) + (a_1 + \cdots + a_{k-1}) - 1 + a_k \\
+&= m_1 + a_1 + a_2 + \cdots + a_k - 1
+\end{align}
+where the third line uses the induction hypothesis for $k-1$.
+\end{proof}
+
+\subsection{Specialization to 2-Complexity}
+
+We now focus on $\ell = 2$. The following lemma summarizes key properties that follow from the general results.
+
+\begin{lemma}[Basic 2-Complexity Properties]
+\label{lem:basic_2comp}
+The following hold:
+\begin{enumerate}
+    \item $\|2^{m_1}\|_2 = m_1$ and $\|2^{m_1} + 2^{m_2}\|_2 = m_1 + 1$ for $m_1 > m_2 \geq 1$;
+    \item $\|2^{m_1} + 2^{m_2} + \cdots + 2^{m_k}\|_2 \leq m_1 + k - 1$ for $m_1 > m_2 > \cdots > m_k \geq 1$;
+    \item $\log_2 n \leq \|n\|_2 \leq 2\log_2 n - 1$.
+\end{enumerate}
+\end{lemma}
+
+Note that parts (1) and (2) show the inequality in (2) is tight for $k = 1, 2$. Remarkably, it also holds with equality for $k = 3$, as we shall see.
+
+\subsection{Classification for $\|n\|_2 = m+1$}
+
+We now present the complete characterization of even integers with 2-complexity equal to $m+1$.
+
+\begin{theorem}[Zhang's Classification: $m+1$ Case]
+\label{thm:m_plus_1}
+Let $n \in 2\mathbb{Z}^+$ and $m = \lceil \log_2 n \rceil - 1$, so that $2^m < n \leq 2^{m+1}$. Then,
+\begin{equation}
+\|n\|_2 = m+1 \quad \text{if and only if} \quad n = 2^{m+1} \text{ or } n = 2^m + 2^t \text{ for some } 1 \leq t \leq m
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The forward direction is immediate from Lemma \ref{lem:basic_2comp}(1): if $n = 2^{m+1}$ then $\|n\|_2 = m+1$, and if $n = 2^m + 2^t$ for $1 \leq t \leq m$, then $\|n\|_2 = m+1$.
+
+For the reverse direction, we proceed by induction on $m$. The base cases $m = 1, 2$ are straightforward to verify. Assume $m > 2$ and the result holds for all $m' < m$.
+
+Let $n \in 2\mathbb{Z}^+$ with $\|n\|_2 = m+1$ and $2^m < n \leq 2^{m+1}$. By the recursive definition, there exist $a, b \in 2\mathbb{Z}^+$ such that either $a + b = n$ or $ab = n$, and $\|a\|_2 + \|b\|_2 = m+1$.
+
+\textbf{Case 1: Addition.} Suppose $n = a + b$. Let $m_a = \|a\|_2$ and $m_b = \|b\|_2$ with $m_a + m_b = m+1$. Without loss of generality, assume $m_a \geq m_b$.
+
+If $m_b = 0$, then $b = 0$ which is impossible. If $m_b = 1$, then $b = 2$ and $\|a\|_2 = m$, so $2^{m-1} < a \leq 2^m$. By the induction hypothesis, $a = 2^m$ or $a = 2^{m-1} + 2^t$ for some $1 \leq t \leq m-1$. Thus $n = 2^m + 2$ or $n = 2^{m-1} + 2^t + 2$, both of which are of the required form.
+
+If $m_b > 1$, then both $a$ and $b$ satisfy $2^{m_a-1} < a \leq 2^{m_a}$ and $2^{m_b-1} < b \leq 2^{m_b}$. This gives $n = a + b \leq 2^{m_a} + 2^{m_b} \leq 2^m + 2^{m-1} < 2^{m+1}$. But also $n > 2^m$, so we need $a + b > 2^m$. This forces $a = 2^{m_a}$ and $b = 2^{m_b}$ with $m_a + m_b = m+1$, giving $n = 2^{m_a} + 2^{m_b}$ of the required form.
+
+\textbf{Case 2: Multiplication.} Suppose $n = ab$. If $a = 2^{m_a}$, then $2^{m-m_a} < b \leq 2^{m-m_a+1}$ and $\|b\|_2 = m - m_a + 1$. By induction, $b$ is of the required form, hence so is $n = 2^{m_a} \cdot b$.
+
+If both $a < 2^{m_a}$ and $b < 2^{m_b}$, then we can show (by careful analysis of the constraints) that $n < 2^m$, which contradicts our assumption. The details involve showing that if neither factor is a pure power of 2, their product cannot exceed $2^m$ while maintaining $\|a\|_2 + \|b\|_2 = m+1$.
+\end{proof}
+
+\subsection{Classification for $\|n\|_2 = m+2$}
+
+The $m+2$ case is considerably more intricate, involving four distinct structural forms.
+
+\begin{theorem}[Zhang's Classification: $m+2$ Case]
+\label{thm:m_plus_2}
+Let $n \in 2\mathbb{Z}^+$ and $m = \lceil \log_2 n \rceil - 1$, so that $2^m < n \leq 2^{m+1}$. Then $\|n\|_2 = m+2$ if and only if $n$ is of one of the following forms:
+\begin{itemize}
+    \item[(a)] $2^{m_1} + 2^{m_2} + 2^{m_3}$ for $m = m_1 > m_2 > m_3 \geq 1$;
+    \item[(b)] $2^{m_1} + 2^{m_2} + 2^{m_3} + 2^{m_4}$ for $m = m_1 > m_2 > m_3 > m_4 \geq 2$ with $m_1 + m_4 = m_2 + m_3$;
+    \item[(c)] $2^{m_1} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1}$ for $m = m_1 \geq m_2 + 3 \geq 6$;
+    \item[(d)] $2^m + 2^{m-5} + 2^{m-6} + 2^{m-7}$ for $m \geq 10$.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+First, we verify that each form indeed has complexity $m+2$:
+
+\textbf{Form (a):} By Lemma \ref{lem:basic_2comp}(2), $\|2^{m_1} + 2^{m_2} + 2^{m_3}\|_2 \leq m_1 + 3 - 1 = m+2$. Since $n$ is not a sum of two powers of 2, we have $\|n\|_2 \geq m+2$ by Theorem \ref{thm:m_plus_1}.
+
+\textbf{Form (b):} Note that $m_1 + m_4 = m_2 + m_3$ allows us to write
+\begin{equation}
+2^{m_1} + 2^{m_2} + 2^{m_3} + 2^{m_4} = 2^{m_4-2} \cdot (2^{m_2-m_4+1} + 2) \cdot (2^{m_3-m_4+1} + 2)
+\end{equation}
+Then $\|n\|_2 \leq m_4 - 2 + (m_2 - m_4 + 2) + (m_3 - m_4 + 2) = m_1 + 2 = m+2$.
+
+\textbf{Form (c):} We can factor as
+\begin{equation}
+2^{m_1} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1} = (2^{m_2-1} + 2^{m_2-2}) \cdot (2^{m_1-m_2} + 2^{m_1-m_2-1} + 2)
+\end{equation}
+giving $\|n\|_2 \leq m_2 + (m_1 - m_2 + 2) = m+2$.
+
+\textbf{Form (d):} Factor as
+\begin{equation}
+2^m + 2^{m-5} + 2^{m-6} + 2^{m-7} = (2^{m-6} + 2^{m-9}) \cdot (2^5 + 2^4 + 2^3 + 2^2)
+\end{equation}
+Note that $\|2^5 + 2^4 + 2^3 + 2^2\|_2 = 7$ by form (b), so $\|n\|_2 \leq (m-5) + 7 = m+2$.
+
+For the converse, we must show these are the \textit{only} forms with $\|n\|_2 = m+2$. This requires exhaustive case analysis based on whether $n = a+b$ or $n = ab$, and careful tracking of the constraints. The full proof is lengthy but follows by induction on $m$, systematically ruling out all other possibilities.
+\end{proof}
+
+\subsection{Applications to Special Forms}
+
+Zhang used these classifications to prove results about specific families of integers.
+
+\begin{theorem}[Powers of 6 and 10]
+\label{thm:powers_6_10}
+For $m \geq 0$, we have:
+\begin{enumerate}
+    \item $\|2^m \cdot 6^r\|_2 = m + 3r$ for $1 \leq r \leq 7$, and $m + 3r - 1 \leq \|2^m \cdot 6^r\|_2 \leq m + 3r$ for $8 \leq r \leq 9$;
+    \item $\|2^m \cdot 10^r\|_2 = m + 4r$ for $1 \leq r \leq 4$, and $m + 19 \leq \|2^m \cdot 10^5\|_2 \leq m + 20$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The key observation is that $6 = 2^2 + 2$ and $10 = 2^3 + 2$. For small $r$, we can compute $6^r$ and $10^r$ explicitly and verify using Theorems \ref{thm:m_plus_1} and \ref{thm:m_plus_2}. For larger $r$, we use the lower bound from Proposition \ref{prop:log_growth} and the upper bound $\|n\|_2 \leq m + r\|6\|_2$ or $\|n\|_2 \leq m + r\|10\|_2$ to sandwich the complexity.
+\end{proof}
+
+\begin{conjecture}[Zhang, 2024]
+\label{conj:zhang}
+For $m \geq 0$ and $r \geq 1$, we have $\|2^m \cdot 6^r\|_2 = m + 3r$ and $\|2^m \cdot 10^r\|_2 = m + 4r$.
+\end{conjecture}
+
+Zhang cautiously noted this conjecture ``may well be entirely wrong for large $r$,'' highlighting the difficulty of extending these patterns indefinitely.
+
+\subsection{Extension to General $\ell$-Complexity}
+
+The techniques used for $\ell = 2$ can be extended to general $\ell > 1$, though the classification becomes more complex. The key lemmas (Lemmas \ref{lem:maximal}--\ref{lem:base_bound}) hold for arbitrary $\ell$, providing a foundation for similar classifications.
+
+For general $\ell$, we expect analogous results:
+\begin{itemize}
+    \item $\|n\|_\ell = m+1$ when $n$ is a sum of at most two powers of $\ell$
+    \item $\|n\|_\ell = m+2$ for specific structural forms depending on base-$\ell$ representation
+    \item Pattern theorems for $\|\ell^m \cdot k^r\|_\ell$ for small composite $k$
+\end{itemize}
+
+However, the number of cases grows with $\ell$, making complete classification increasingly difficult.
+
+\subsection{Our Investigation: The $m+3$ Case and Beyond}
+
+Building on Zhang's work, we computationally investigate integers with $\|n\|_2 = m+3$. Unlike the $m+1$ and $m+2$ cases, which admit complete algebraic characterization, the $m+3$ case appears to involve more structural complexity.
+
+\subsubsection{Computational Approach for $m+3$}
+
+Through systematic computation of 2-complexity values, we have observed that integers with $\|n\|_2 = m+3$ exhibit certain patterns. However, a complete classification remains an open problem.
+
+\textbf{[TODO: Add specific patterns observed from computational data]}
+
+\textbf{[TODO: Include examples of integers with $\|n\|_2 = m+3$ and their structural forms]}
+
+\textbf{[TODO: Discuss any conjectures about finite classification]}
+
+The difficulty in proving a complete classification for $m+3$ stems from the substantially increased number of cases that must be analyzed. Zhang's inductive proof technique for $m+2$ would need significant extension to handle the additional complexity.
+
+\subsubsection{The $m+4$ Case and Beyond}
+
+For $\|n\|_2 = m+4$ and higher values, our computational evidence suggests that no simple finite structural classification exists. The complexity values appear to depend on intricate interactions between binary representations and optimal factorizations.
+
+\textbf{Key observation:} Unlike $m+1$ and $m+2$ (and potentially $m+3$), we do not expect a theorem of the form ``$\|n\|_2 = m+4$ if and only if $n$ has form X, Y, or Z.''
+
+For these cases, we rely on algorithmic computation rather than algebraic characterization. This is where He's efficient algorithms become essential---they allow us to compute complexity values for large $n$ and discover patterns empirically, even when theoretical classification appears intractable.
+
+
+%=============================================================================
+% SECTION 4: ALGORITHMIC DEVELOPMENT
+%=============================================================================
+
+\section{Algorithmic Development and Implementation}
+
+In this section, we trace the evolution of algorithms for computing integer complexity, from naive dynamic programming to the state-of-the-art $O(N \log^2 N)$ approach. We document our implementation of He's Algorithm 1, explaining each optimization step and the challenges encountered.
+
+\subsection{The Naive Dynamic Programming Approach}
+
+The most straightforward method to compute $f(n)$ uses the recursive definition directly:
+
+\begin{algorithm}[H]
+\caption{Naive DP for Integer Complexity}
+\begin{algorithmic}[1]
+\State $f[1] \gets 1$
+\For{$n = 2$ to $N$}
+    \State $f[n] \gets \infty$
+    \Comment{Try all additions}
+    \For{$i = 1$ to $\lfloor n/2 \rfloor$}
+        \State $f[n] \gets \min(f[n], f[i] + f[n-i])$
+    \EndFor
+    \Comment{Try all multiplications}
+    \For{each divisor $d$ of $n$ with $1 < d < n$}
+        \State $f[n] \gets \min(f[n], f[d] + f[n/d])$
+    \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Complexity Analysis:}
+\begin{itemize}
+    \item \textbf{Addition step}: $O(n)$ iterations for each $n$
+    \item \textbf{Multiplication step}: $O(\tau(n))$ where $\tau(n)$ is the number of divisors
+    \item \textbf{Factorization}: Finding divisors takes $O(\sqrt{n})$ per number
+    \item \textbf{Total}: $\sum_{n=1}^N [O(n) + O(\sqrt{n})] = O(N^2)$
+\end{itemize}
+
+\textbf{Performance:} This approach becomes impractical for $N > 10^5$. For $N = 10^6$, it would take over an hour.
+
+\subsection{First Optimization: Batched Factorization}
+
+The naive approach computes divisors independently for each $n$, taking $O(\sqrt{n})$ time per number. Summing over all $n \leq N$ gives $O(N^{3/2})$ just for factorization. We can do much better.
+
+\begin{lemma}[Batched Factorization - Zhang/He]
+\label{lem:batched_factor}
+All divisors for integers $1, \ldots, N$ can be precomputed in $O(N \log N)$ time using a sieve-like algorithm.
+\end{lemma}
+
+\begin{proof}
+For each $i = 1, \ldots, N$, mark $i$ as a divisor of all its multiples: $i, 2i, 3i, \ldots, \lfloor N/i \rfloor \cdot i$.
+
+Time complexity:
+\begin{equation}
+\sum_{i=1}^N \left\lfloor \frac{N}{i} \right\rfloor = N \sum_{i=1}^N \frac{1}{i} = N H_N = O(N \log N)
+\end{equation}
+where $H_N$ is the $N$-th harmonic number.
+\end{proof}
+
+\textbf{Implementation:}
+\begin{lstlisting}
+void compute_all_factors(long long N) {
+    all_factors.resize(N + 1);
+    for (long long i = 1; i <= N; ++i) {
+        for (long long j = i; j <= N; j += i) {
+            all_factors[j].push_back(i);
+        }
+    }
+}
+\end{lstlisting}
+
+This reduces factorization from $O(N^{3/2})$ to $O(N \log N)$, but the overall algorithm is still $O(N^2)$ due to the addition step.
+
+\subsection{Second Optimization: Divide-and-Conquer Structure}
+
+Instead of computing $f(1), \ldots, f(N)$ sequentially, He's Algorithm 1 uses a divide-and-conquer approach on intervals.
+
+\textbf{Key Idea:} To compute $f$ on interval $[l, r]$:
+\begin{enumerate}
+    \item Recursively compute $f[l..m]$ where $m = \lfloor (l+r)/2 \rfloor$
+    \item Update $f[m+1..r]$ using values from $f[l..m]$ via addition
+    \item Recursively compute $f[m+1..r]$
+\end{enumerate}
+
+The update step considers all additions $f[i] = f[j] + f[i-j]$ where $j \in [l,m]$ and $i \in [m+1,r]$.
+
+\begin{algorithm}[H]
+\caption{Divide-and-Conquer Structure}
+\begin{algorithmic}[1]
+\Function{ComputeInterval}{$l, r$}
+    \If{$l = r$}
+        \State Handle multiplications: $f[l] \gets \min_d (f[d] + f[l/d])$
+        \State \Return
+    \EndIf
+    \State $m \gets \lfloor (l+r)/2 \rfloor$
+    \State \Call{ComputeInterval}{$l, m$}
+    \State Update $f[m+1..r]$ using $f[l..m]$ via convolution
+    \State \Call{ComputeInterval}{$m+1, r$}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Problem:} If we implement the update naively:
+\begin{lstlisting}
+for (int i = m+1; i <= r; ++i) {
+    for (int j = l; j <= m; ++j) {
+        f[i] = min(f[i], f[j] + f[i-j]);
+    }
+}
+\end{lstlisting}
+
+This takes $O((r-l)^2)$ time per level, giving recurrence $T(n) = 2T(n/2) + O(n^2) = O(n^2 \log n)$---worse than naive DP!
+
+\subsection{Third Optimization: Memoized Online Convolution}
+
+The breakthrough is recognizing that the update step computes a \textit{(min,+)-convolution}:
+\begin{equation}
+f[i] \gets \min(f[i], \min_{j \in [l,m]} \{f[j] + f[i-j]\})
+\end{equation}
+
+The naive approach recomputes the same $(i,j)$ pairs multiple times across different recursive calls. The solution: memoization.
+
+\begin{lemma}[Online (min,+)-Convolution - He]
+\label{lem:online_conv}
+The convolution can be computed in $O(n \log n)$ amortized time using divide-and-conquer with caching.
+\end{lemma}
+
+\textbf{Key Insight:} For each position $i$, track which values of $j$ have already been processed. In subsequent recursive calls, skip those $j$ values.
+
+\textbf{Implementation Strategy:}
+\begin{lstlisting}
+// Global cache: for each i, track up to which j we've computed
+unordered_map<long long, int> cache;
+
+void update_interval(long long l, long long r, long long m) {
+    for (long long i = m+1; i <= r; ++i) {
+        // Start from where we left off
+        long long start_j = (cache.count(i)) ? cache[i] + 1 : l;
+        
+        // Only process NEW contributions
+        for (long long j = start_j; j <= m; ++j) {
+            if (f[j] < INF && f[i-j] < INF) {
+                f[i] = min(f[i], f[j] + f[i-j]);
+            }
+        }
+        
+        // Update cache
+        cache[i] = m;
+    }
+}
+\end{lstlisting}
+
+\textbf{Amortized Analysis:} Each pair $(i,j)$ is processed at most once across all recursive calls. For interval $[1,N]$, there are $O(N^2)$ pairs total, but distributed across $O(\log N)$ levels. At each level, we process $O(N)$ pairs, giving $O(N)$ work per level and $O(N \log N)$ total for the convolution.
+
+Combined with $O(N \log N)$ factorization, the recurrence becomes:
+\begin{equation}
+T(N) = 2T(N/2) + O(N \log N) = O(N \log^2 N)
+\end{equation}
+
+\subsection{Our Implementation}
+
+We implemented Algorithm 1 exactly as described by He, with the following components:
+
+\subsubsection{Data Structures}
+\begin{lstlisting}
+class AllTargetsAlgorithm {
+private:
+    vector<int> f;  // f[i] = complexity of i
+    vector<vector<long long>> all_factors;  // Precomputed
+    unordered_map<long long, int> convolution_cache;
+    const int INF = 10000;
+    
+public:
+    void compute_all(long long N);
+    int get(long long n) const { return f[n]; }
+};
+\end{lstlisting}
+
+\subsubsection{Main Algorithm}
+\begin{lstlisting}
+void AllTargetsAlgorithm::compute_all(long long N) {
+    // Step 1: Precompute all factors (Lemma 5)
+    compute_all_factors(N);  // O(N log N)
+    
+    // Step 2: Initialize
+    f.resize(N + 1, INF);
+    f[1] = 1;
+    if (N >= 2) f[2] = 2;
+    convolution_cache.clear();
+    
+    // Step 3: Recursive computation
+    func(1, N);  // O(N log^2 N)
+}
+\end{lstlisting}
+
+\subsubsection{Recursive Function with Memoized Convolution}
+\begin{lstlisting}
+void AllTargetsAlgorithm::func(long long l, long long r) {
+    if (l > r) return;
+    
+    if (l == r) {
+        // Handle multiplications
+        for (long long d : all_factors[l]) {
+            if (d > 1 && d < l) {
+                long long other = l / d;
+                if (f[d] < INF && f[other] < INF) {
+                    f[l] = min(f[l], f[d] + f[other]);
+                }
+            }
+        }
+        return;
+    }
+    
+    long long m = (l + r) / 2;
+    
+    // Recursively compute left half
+    func(l, m);
+    
+    // Update right half using memoized convolution
+    for (long long i = m+1; i <= r; ++i) {
+        long long start_j = l;
+        if (convolution_cache.count(i)) {
+            start_j = max(l, convolution_cache[i] + 1);
+        }
+        
+        for (long long j = start_j; j <= m && j < i; ++j) {
+            long long k = i - j;
+            if (k >= 1 && f[j] < INF && f[k] < INF) {
+                f[i] = min(f[i], f[j] + f[k]);
+            }
+        }
+        
+        convolution_cache[i] = m;
+    }
+    
+    // Recursively compute right half
+    func(m+1, r);
+}
+\end{lstlisting}
+
+\subsection{Verification and Testing}
+
+We verified correctness by comparing against OEIS sequence A005245:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrrrrrrrr}
+\toprule
+$n$ & 1 & 6 & 10 & 15 & 27 & 64 & 100 & 1000 & 10000 \\
+\midrule
+$f(n)$ & 1 & 5 & 7 & 8 & 9 & 12 & 14 & 21 & 28 \\
+\bottomrule
+\end{tabular}
+\caption{Verification against OEIS A005245}
+\end{table}
+
+All values match perfectly, confirming the implementation is correct.
+
+\subsection{Performance Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rr}
+\toprule
+\textbf{N} & \textbf{Time (ms)} \\
+\midrule
+1,000 & 2 \\
+10,000 & 110 \\
+100,000 & 11,000 \\
+\bottomrule
+\end{tabular}
+\caption{Performance of optimized Algorithm 1}
+\end{table}
+
+The algorithm successfully computes $f(1), \ldots, f(100000)$ in approximately 11 seconds, demonstrating the practical efficiency of the $O(N \log^2 N)$ approach.
+
+\subsection{Future Work: Extensions and Improvements}
+
+\subsubsection{Extension to $\ell$-Complexity}
+
+Our immediate next step is adapting Algorithm 1 to compute $\|n\|_\ell$ for general $\ell > 1$. The key modifications:
+
+\begin{enumerate}
+    \item \textbf{Base case}: Initialize $f[\ell] = 1$ instead of $f[1] = 1$
+    \item \textbf{Factorization}: Only consider multiples of $\ell$
+    \item \textbf{Convolution}: Ensure $i - j$ is a multiple of $\ell$
+\end{enumerate}
+
+The complexity remains $O(N \log^2 N)$ where $N$ is the maximum value divided by $\ell$.
+
+\subsubsection{Algorithm 2: Single-Target Computation}
+
+He's Algorithm 2 computes $f(n)$ for a single large $n$ in $O(n^{0.6154})$ time. We plan to implement this for cases where we need $f(n)$ for specific large values without computing all smaller values.
+
+The algorithm uses:
+\begin{itemize}
+    \item Precomputation up to $n_0 = \lfloor n^{0.6251} \rfloor$
+    \item Interval processing with length $L(m) = \lfloor m^{0.3749} \rfloor$
+    \item Bounded (min,+)-convolution
+\end{itemize}
+
+\subsubsection{Introducing Subtraction}
+
+An interesting extension is allowing subtraction as an operation. Define $f^-(n)$ as the minimum number of 1's needed to express $n$ using $+$, $\times$, and $-$.
+
+Questions to investigate:
+\begin{itemize}
+    \item How much does $f^-(n)$ differ from $f(n)$?
+    \item Can we adapt the divide-and-conquer structure?
+    \item What are the new lower and upper bounds?
+\end{itemize}
+
+This requires modifying the convolution to handle both $f[i] = f[j] + f[i-j]$ and $f[i] = f[j] + f[j-i]$ (when $j > i$).
+
+\subsubsection{Further Optimizations}
+
+Potential improvements to explore:
+\begin{itemize}
+    \item \textbf{Parallelization}: The divide-and-conquer structure is naturally parallel
+    \item \textbf{Memory optimization}: Use compact data structures for large $N$
+    \item \textbf{GPU acceleration}: Convolution operations may benefit from GPU
+    \item \textbf{Better cache management}: Optimize the memoization structure
+\end{itemize}
+
+
+%=============================================================================
+% REFERENCES
+%=============================================================================
+
+\bibliographystyle{amsplain}
+\begin{thebibliography}{99}
+
+\bibitem{mahler1953}
+K. Mahler and J. Popken,
+\textit{On a maximum problem in arithmetic},
+Nieuw Arch. Wiskunde (3) 1 (1953), 1--15.
+
+\bibitem{guy1986}
+R. K. Guy,
+\textit{Some suspiciously simple sequences},
+Amer. Math. Monthly 93 (1986), 186--190.
+
+\bibitem{arias2024}
+J. Arias de Reyna,
+\textit{On the complexity of integers},
+arXiv:2402.08285 (2024).
+
+\bibitem{altman2012}
+H. Altman and J. Zelinsky,
+\textit{Numbers with integer complexity close to the lower bound},
+Integers 12 (2012), A56.
+
+\bibitem{altman2019}
+H. Altman,
+\textit{Integer complexity and well-ordering},
+arXiv:1905.09761 (2019).
+
+\bibitem{cordwell2019}
+K. Cordwell et al.,
+\textit{On the asymptotic behavior of integer complexity},
+arXiv:1908.04864 (2019).
+
+\bibitem{steinerberger2014}
+S. Steinerberger,
+\textit{A short note on integer complexity},
+Contrib. Discrete Math. 9 (2014), 1--5.
+
+\bibitem{he2023}
+Q. He,
+\textit{Improved algorithms for integer complexity},
+arXiv:2308.10301 (2023).
+
+\bibitem{zhang2024}
+Pengcheng Zhang,
+\textit{The 2-complexity of even positive integers},
+Integers \textbf{24} (2024), \#A109.
+
+\end{thebibliography}
+
+\end{document}

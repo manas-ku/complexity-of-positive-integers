@@ -1,0 +1,308 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{hyperref}
+
+\geometry{top=25mm,bottom=25mm,left=25mm,right=25mm}
+\setstretch{1.3}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\begin{document}
+
+%=============================================================================
+% COVER PAGE
+%=============================================================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\LARGE \bfseries Complexity of Positive Integers}\\[3cm]
+
+{\large \bfseries Manas}\\[0.5em]
+{\large Enrollment Number: 21323021}\\[2cm]
+
+{\large \textit{Under the supervision of}}\\[0.5em]
+{\large \bfseries Prof. Ram Krishna Pandey}\\[2cm]
+
+\includegraphics[width=0.23\textwidth]{iitr_logo.png}\\[2cm]
+
+{\large Department of Mathematics}\\[0.25em]
+{\large Indian Institute of Technology Roorkee}\\[2cm]
+
+{\large November 2025}
+\end{center}
+\newpage
+
+%=============================================================================
+% FIRST PAGE (without date)
+%=============================================================================
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\LARGE \bfseries Complexity of Positive Integers}\\[3cm]
+
+{\large \bfseries Manas}\\[0.5em]
+{\large Enrollment Number: 21323021}\\[2cm]
+
+{\large \textit{Under the supervision of}}\\[0.5em]
+{\large \bfseries Prof. Ram Krishna Pandey}\\[2cm]
+
+\includegraphics[width=0.23\textwidth]{iitr_logo.png}\\[2cm]
+
+{\large Department of Mathematics}\\[0.25em]
+{\large Indian Institute of Technology Roorkee}
+\end{center}
+\newpage
+
+%=============================================================================
+% SECOND PAGE: Plagiarism / Similarity Check
+%=============================================================================
+\thispagestyle{empty}
+
+\begin{center}
+  {\Large \textbf{Plagiarism / Similarity Check}}\\[0.5em]
+\end{center}
+
+\vspace{0.5cm}
+
+\noindent
+\includegraphics[width=\linewidth]{plag.png}
+
+\vspace{0.3cm}
+
+\noindent
+\includegraphics[width=\linewidth]{aicheck.png}
+
+\vfill
+
+\begin{flushright}
+  \textbf{Supervisor's signature:}\hspace{4cm}\\[1cm]
+  \textbf{Date:}\hspace{6cm}
+\end{flushright}
+
+\clearpage
+
+%=============================================================================
+% THIRD PAGE: Declaration and Certificate
+%=============================================================================
+\thispagestyle{empty}
+\begin{center}
+    {\Large \bfseries Declaration}
+\end{center}
+
+\vspace{1cm}
+
+\justifying
+I hereby certify that the work which is being presented in the thesis entitled \textbf{``Complexity of Positive Integers''} submitted to the Department of Mathematics, IIT Roorkee, is a bona fide record of my work carried out during a period from \textbf{July 2025 to November 2025} under the supervision of \textbf{Prof. Ram Krishna Pandey}, Department of Mathematics, IIT Roorkee. This manuscript is prepared by me, with proper citation to the work of others to whom it belongs to, if any. I have not submitted the matter furnished in this report for the award of any other degrees of this or any other institutes.
+
+\vspace{2cm}
+
+\noindent
+\begin{flushleft}
+    \makebox[4cm]{\dotfill} \\
+    {\bfseries Manas}\\
+    Enrol. No. 21323021\\
+    BS--MS (Mathematics and Computing)\\
+    Department of Mathematics, IIT Roorkee
+\end{flushleft}
+
+\vspace{2cm}
+
+\begin{center}
+    {\Large \bfseries Certificate}
+\end{center}
+
+\vspace{1cm}
+
+\justifying
+This is to certify that the above declaration made by the candidate is correct to the best of my knowledge.
+
+\vspace{2cm}
+
+\noindent
+\begin{flushleft}
+    \makebox[4cm]{\dotfill} \\
+    {\bfseries Prof. Ram Krishna Pandey}\\
+    Department of Mathematics\\
+    IIT Roorkee
+\end{flushleft}
+
+\newpage
+
+%=============================================================================
+% FOURTH PAGE: Table of Contents
+%=============================================================================
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+%=============================================================================
+% MAIN CONTENT
+%=============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Objective of the Problem Under Consideration}
+
+Given a positive integer $n$, what is the minimum number of 1's required to express $n$ using only addition and multiplication? For example, $19 = 1 + (1+1)(1+1+1)(1+1+1)$ uses nine 1's. The complexity of $n$, denoted $\|n\|$, is defined as the least number of 1's needed to express the positive integer $n$ using only the two operations + and $\times$ and parentheses.
+
+\subsection{Problem Definition}
+
+We recursively define complexity as $\|1\| = 1$ and for $n > 1$,
+\begin{equation}
+\|n\| = \min_{\substack{a,b \in \mathbb{Z}^+ \\ a+b=n \text{ or } ab=n}} \{\|a\| + \|b\|\}
+\end{equation}
+
+It was introduced by Mahler and Popken in 1953. The complexity function exhibits logarithmic growth, with Selfridge establishing the lower bound $\|n\| \geq 3\log_3 n$, which is tight for powers of 3. The upper bound is given as $\|n\| \leq 3\log_2 n$. Even after these bounds, determining exact values of $\|n\|$ for large $n$ is a problem in itself.
+
+\subsection{Scope and Deliverables}
+
+The work can be divided into phases of implementation, verification, and extension. Firstly, we implemented He's Algorithm 1, achieving $O(N \log^2 N)$ complexity and verified correctness for $N$ up to $10^5$. During the second phase, we focused on extensions, which are adapting algorithms for $\ell$-complexity, investigating the $m+3$ classification problem and exploring complexity with subtraction as an allowed operation.
+
+The outcome that we anticipate to deliver is the documentation of the source code for all algorithms, as well as comprehensive performance benchmark data, databases containing complexity values for different $N$ and $\ell$, and an in-depth analysis of the structural patterns that were identified via computation. As such, the final thesis will provide both practical tools and theoretical insights, thus enhancing both our understanding of this area and our ability to compute it.
+
+\section{Related Literature}
+
+Studying complexity of positive numbers has developed in two separate avenues. On one hand there is a theoretical approach to study bounds and structure on such numbers. On the other hand, a number theoretic approach was taken to develop algorithms that can be used to efficiently compute these values. The two approaches have a lot in common since theoretical results provide bounds which help in developing better algorithms for computing complexity and experimental data obtained from an algorithm provides insights into theoretical conjectures.
+
+\subsection{Theoretical Foundations}
+
+This problem started when in 1953 Mahler and Popken were researching on arithmetic expressions and they studied the first values. Guy later popularized it in his influential collection of unsolved problems, bringing wider attention to the question. The fundamental challenge is understanding how complexity grows with $n$ and identifying which integers achieve minimal or maximal complexity relative to their magnitude.
+
+Selfridge established the logarithmic lower bound $\|n\| \geq 3\log_3 n$, proving it tight for powers of 3 by showing $\|3^m\| = 3m$. This follows from the observation that $3 = 1+1+1$ requires three 1's, and building $3^m$ through repeated multiplication uses $3m$ total. The lower bound holds because any expression for $n$ using $k$ ones can produce at most $3^k$ through optimal use of additions and multiplications.
+
+For upper bounds, Guy noted the trivial result $\|n\| \leq 3\log_2 n$ by writing $n$ in binary. Each bit position $2^i$ requires $2i$ ones (building $2^i$ as $(1+1)^i$), and summing these gives the bound. Surprisingly, this remained the best general upper bound for decades. Altman eventually improved it, showing $\|n\| \leq 4.125 \log_3 n$ through careful analysis of optimal expression structures. For almost all integers (excluding a set of density zero), Cordwell et al. proved the sharper bound $\|n\| \leq 3.620 \log_3 n$, demonstrating that most integers have complexity closer to the lower bound than the trivial upper bound suggests.
+
+\subsection{Open Conjectures}
+
+Several major conjectures remain unresolved despite extensive computational verification. The most prominent concerns powers of 2 and 3: is it true that $\|2^a \cdot 3^b\| = 2a + 3b$ for all $a \geq 1, b \geq 0$? This has been verified for large values but lacks proof. The conjecture implies that the most efficient way to build such numbers is to construct $2^a$ and $3^b$ separately, then multiply.
+
+Selfridge posed a related question: does there exist $a \in \mathbb{Z}^+$ such that $\|2^a\| < 2a$? All computational evidence suggests $\|2^a\| = 2a$ always holds, but no proof exists. This is now typically subsumed into the broader conjecture about $2^a \cdot 3^b$.
+
+Arias de Reyna proposed numerous additional conjectures about specific families of integers. Many of these have since been resolved by Altman's work, which developed sophisticated techniques for analyzing expression structures. Nevertheless, some of the central conjectures regarding the exponentiation of 2 and 3 are still unsolved, which creates a large void in knowledge.
+
+\subsection{Algorithmic Development}
+
+The basic way to do things computationally employs dynamic programming as outlined in the recursion formula. To find $f(n)$ for every integer $n$ between 2 and $N$, the code checks every $n=i+(n-i)$ for the additions and every $n=d\times(n/d)$ for the multiplications, taking the smallest result. Each of these computations has an additive complexity of $O(n)$ and multiplicative complexity of $O(\tau(n))$, respectively, where $\tau(n)$ is the number of divisors of $n$. The number of divisors can be determined in $O(\sqrt{n})$ time; therefore the overall time complexity of finding $f(n)$ for every $n\le N$ is $O(N^2)$.
+
+Vivek and Shankar established a crucial observation that resulted in much better time complexities than before. In order to eliminate the necessity of checking the addition $f(i)+f(n-i)$ when $i$ is too big (the contribution cannot be optimal), they made use of the fact that if $i>n^\ell$, where $\ell\approx0.375$, the value of $f(i)+f(n-i)$ would be bigger than the upper limit of $f(n)$. The logarithmically bounded nature of the problem gives rise to this conclusion: If $i$ is big enough, then both $f(i)$ and $f(n-i)$ are also big, and their sum far exceeds the upper bound for $f(n)$. By combining this with efficient factorization processing, this results in algorithms of time complexity $O(n^{1.585})$.
+
+Building on these ideas, subsequent works from Cordwell et al. and de Arias de Reyna developed an improved version of the method with improved bounds using density based methods. Instead of the worst case upper bound of $\alpha \log_3 n$ that is valid for all values of $n$, they applied a tighter bound of $3.620 \log_3 n$ which is valid for almost all values of $n$. The remaining few values of $n$ were handled as special cases. This resulted in $O(n^{1.223})$ time complexity which represented a substantial improvement over the previous results. However, it remained super-linear.
+
+He's 2023 breakthrough achieved near-optimal complexity through a fundamentally different approach. His Algorithm 1 computes all values $f(1), \ldots, f(N)$ in $O(N \log^2 N)$ time, nearly matching the $\Omega(N)$ lower bound from output size. The key innovation is using online (min,+)-convolution to handle additions efficiently. Rather than checking all splits $n = i + (n-i)$ for each $n$ independently, the algorithm uses divide-and-conquer on intervals, updating values in batches through convolution operations. Memoization ensures each pair $(i,j)$ is processed at most once across all recursive calls, achieving $O(N \log N)$ amortized time for the convolution step.
+
+He also developed Algorithm 2 for computing a single $f(n)$ in $O(n^{0.6154})$ time, the first sublinear algorithm. This uses precomputation up to $n^{0.6251}$ followed by interval processing with bounded convolution. The exponent 0.6154 arises from optimizing the trade-off between precomputation cost and interval processing cost.
+
+\subsection{Generalized $\ell$-Complexity}
+
+Zhang recently introduced $\ell$-complexity, a natural generalization where expressions use $\ell$ instead of 1. For $n \in \ell\mathbb{Z}^+$, define $\|\ell\|_\ell = 1$ and
+\begin{equation}
+\|n\|_\ell = \min_{\substack{a,b \in \ell\mathbb{Z}^+ \\ a+b=n \text{ or } ab=n}} \{\|a\|_\ell + \|b\|_\ell\}
+\end{equation}
+
+When $\ell = 1$, this reduces to standard complexity of positive integers. Zhang focused on $\ell = 2$, providing complete classifications for even integers with $\|n\|_2 = m+1$ and $m+2$, where $m = \lceil \log_2 n \rceil - 1$. The $m+1$ case is simple: $\|n\|_2 = m+1$ if and only if $n = 2^{m+1}$ or $n = 2^m + 2^t$ for some $1 \leq t \leq m$. These are precisely the integers expressible as sums of at most two powers of 2.
+
+The $m+2$ case is more intricate, involving four distinct structural forms:
+\begin{itemize}
+    \item Sums of three powers of 2: $2^{m_1} + 2^{m_2} + 2^{m_3}$
+    \item Sums of four powers with balanced exponents: $2^{m_1} + 2^{m_2} + 2^{m_3} + 2^{m_4}$ where $m_1 + m_4 = m_2 + m_3$
+    \item Specific patterns like $2^{m_1} + 2^{m_1-3} + 2^{m_2} + 2^{m_2-1}$
+    \item Another specific pattern: $2^m + 2^{m-5} + 2^{m-6} + 2^{m-7}$
+\end{itemize}
+
+Zhang proved these are the only forms achieving $\|n\|_2 = m+2$ through exhaustive case analysis using induction on $m$. He also established results about $\|2^m \cdot 6^r\|_2$ and $\|2^m \cdot 10^r\|_2$ for small $r$, conjecturing (cautiously) that the patterns extend indefinitely.
+
+\subsection{Connection to Our Work}
+
+Our work builds directly on these foundations. We implement He's Algorithm 1, providing the first complete, verified implementation of the $O(N \log^2 N)$ approach. To calculate $\|n\|_{\ell}$ for an arbitrary value of $\ell$, we adapt our methods of batched factorization and convolution to enable us to do so. To begin with, we will compute the case of $m+3$ in order to look for any computational or theoretical patterns which could be useful in developing a classification theorem similar to those developed by Zhang for the cases of $m+1$ and $m+2$. To provide a foundation for the classification theorems mentioned above, we also systematically test existing conjectures and develop large-scale databases of the complexity values.
+
+\section{Expected Timeline}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Task} & \textbf{Dec '25} & \textbf{Jan '26} & \textbf{Feb '26} & \textbf{March '26} & \textbf{April '26} \\
+\hline
+Extension to $\ell$-complexity & $\checkmark$ & & & & \\
+\hline
+Investigation of $m+3$ case & & $\checkmark$ & & & \\
+\hline
+General $\ell$-complexity theorems & & & $\checkmark$ & & \\
+\hline
+Subtraction variant algorithm & & & & $\checkmark$ & \\
+\hline
+Final optimizations \& benchmarking & & & & & $\checkmark$ \\
+\hline
+Report Writing & & & & $\checkmark$ & $\checkmark$ \\
+\hline
+\end{tabular}
+\caption{Month-wise project timeline}
+\end{table}
+
+\section{Expected Outcome}
+
+This research will add to our current body of knowledge in the area of research into the complexities of positive integers through three mutually-reinforcing aspects: Theoretical Understanding; Algorithmic Tools; and Computational Resources.
+
+\subsection{Theoretical Contributions}
+
+Each of these three areas will be mutually-supportive of each other as well as to the overall advancement of the area of research into the complexities of positive integers.
+
+From a theoretical standpoint, it is expected that this research will advance multiple existing open questions concerning the Structural Classification of Integers via Complexity Values.
+
+\textbf{The $m+3$ Case - Structural Classification:}
+
+Our primary theoretical objective is to formulate specific conjectures regarding the structure of those integers having a complexity value of $\|n\|_2 = m+3$. Zhang was able to provide complete classifications for the $m+1$ and $m+2$ cases but there has been no systematic examination of the $m+3$ case. We will systematically compute all structural forms achieving the complexity value $\|n\|_2 = m+3$ for all $n \leq 10^6.$  While proving a complete classification theorem may require techniques beyond the scope of this work, documenting the patterns and verifying them computationally will provide essential groundwork for future proofs. We anticipate finding several distinct forms, possibly including sums of five powers of 2 with specific spacing constraints, products of factors from the $m+1$ and $m+2$ classifications, and mixed additive-multiplicative expressions.
+
+\textbf{General $\ell$-complexity theorems:} For arbitrary $\ell > 1$, we aim to establish properties analogous to those known for $\ell = 1$ and $\ell = 2$. This includes logarithmic growth bounds of the form $\log_\ell n \leq \|n\|_\ell \leq \ell \log_\ell n - 1$, unique decomposition properties, and pattern theorems for specific families like $\ell^m \cdot k^r$ where $k$ is a small composite number. We expect that many results for $\ell = 2$ generalize, though the number of structural forms in classifications likely grows with $\ell$, making complete characterization increasingly difficult.
+
+\textbf{Complexity with subtraction:} Introducing subtraction as an allowed operation raises fundamental questions. How much does $f^-(n)$ differ from $f(n)$? Are there family types of integer values where a subtraction operation can achieve a material reduction in cost? Are there new lower and upper bounds? While our computational experiments will help create a basis for creating educated guesses on these questions, we leave their formal proof for subsequent research.
+
+\subsection{Algorithmic Contributions}
+
+\textbf{He's Algorithm One:} This project has provided an implementation of He's $O(N \log^2 N)$ ``all-targets'' algorithm and was the first one of its kind implemented in a way that was easily accessible. It included:
+
+\begin{itemize}
+\item batched factorization of $n$ via a sieve like algorithm which had an $O(N \log N)$ time complexity,
+\item a divide and conquer approach with memoized online (min,+) convolution,
+\item careful consideration of the edge cases and numerical stability,
+\item verification tests were written to ensure correctness of the implementation and compared it to the entries found in the On-Line Encyclopedia of Integer Sequences (OEIS) entry A005245,
+\item and performance tests that demonstrated the feasibility of the algorithm.
+\end{itemize}
+
+\textbf{Extension of He's Algorithm to $\ell$-complexity:} He's Algorithm will be adapted to be able to calculate the $\ell$-complexity of an integer for any positive integer value of $\ell$. The $\ell$-complexity of an integer is defined as the number of distinct prime factors raised to the power of their greatest common divisor with the integer $n$, and it has been proven that the $\ell$-complexity can be calculated in $O(N \log^2 N)$ time. The modification to the existing algorithm would include changing the initial conditions of the recursive function, modifying the existing factorization step to only multiply by the multiples of $\ell$, and modifying the convolution to make sure all intermediate values are multiples of $\ell$.
+
+\textbf{Modification of He's Algorithm to include Subtraction:} In order to modify the existing algorithm to allow for subtraction we would have to extend the convolution step to allow for either $f[i] = f[j] + f[i-j]$, (which is the standard addition), or when $j > i$ then $f[i] = f[j] + f[j-i]$, (this represents $i = j - (j-i)$). This modification to the convolution step does increase the complexity of the convolution step however, it is still computationally feasible. We would analyze the theoretical complexity and the actual performance of this modification.
+
+\textbf{Availability of Code:} The code implementing each version of He's Algorithm will be made available as open source software with good documentation so that others may reproduce our results, check our conjectures, and use our code as the basis for future research.
+
+\newpage
+
+\begin{thebibliography}{99}
+
+\bibitem{arias2024}
+J. Arias de Reyna, ``Complexity of natural numbers,'' \textit{Integers} \textbf{24} (2024), \#A19.
+\newline doi:10.5281/zenodo.10680389
+
+\bibitem{he2023}
+Q. He, ``Improved algorithms for integer complexity,'' \textit{SOSA} (2024), 107--114.
+\newline doi:10.1137/1.9781611977936.10
+
+\bibitem{zhang2024}
+P. Zhang, ``The 2-complexity of even positive integers,'' \textit{Integers} \textbf{24} (2024), \#A109.
+\newline doi:10.5281/zenodo.14211925
+
+\end{thebibliography}
+
+\end{document}

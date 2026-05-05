@@ -1,0 +1,89 @@
+\chapter{The \(m+1\) Case for General \(\ell\)}
+\label{ch:m1}
+
+This chapter classifies all integers \(n\) with \(\norml{n}=m+1\). The
+statement is straightforward and the proof is brief; it prepares the
+ground for the more involved \(m+2\) case in the next chapter.
+
+\section{Statement}
+
+\begin{theorem}[\(m+1\) classification]\label{thm:m+1-general}
+Let \(\ell\geq 2\) and let \(n\in\lZ\) with \(\ell^m<n\leq\ell^{m+1}\). Then
+\[
+\norml{n}=m+1
+\]
+iff \(n=\ell^{m+1}\) or \(n=\ell^m+\ell^t\) for some integer \(1\leq t\leq m\).
+\end{theorem}
+
+The conclusion is exactly that \(n\) is either a single power of \(\ell\)
+in the relevant range, or a sum of \emph{two} distinct powers (the case
+\(t=m\) gives \(\ell^m+\ell^m=2\ell^m\), which is also of digit-sum~\(2\)
+in base~\(\ell\) if \(\ell\geq 3\), but coincides with \(\ell^{m+1}\) only
+when \(\ell=2\)).
+
+\section{Proof of Theorem~\ref{thm:m+1-general}}
+
+\begin{proof}
+The ``if'' direction follows from Lemma~\ref{lem:max-l} and
+Corollary~\ref{cor:sum-l}. For the converse, suppose
+\(\norml{n}=m+1\). If \(n=ab\) with \(a,b\in\lZ\), then by
+Lemma~\ref{lem:max-l} we have
+\[
+n=ab\leq \ell^{\norml{a}+\norml{b}}=\ell^{m+1},
+\]
+with equality only if \(a=\ell^{\norml{a}}\) and \(b=\ell^{\norml{b}}\). The
+only way to have \(\norml{a}+\norml{b}=m+1\) is for one factor to be
+\(\ell\) and the other to be \(\ell^m\); this gives \(n=\ell^{m+1}\).
+
+If instead \(n=a+b\) with \(a,b\in\lZ\) and (without loss) \(a\leq b\),
+then by Lemma~\ref{lem:max-l} we have \(b\leq \ell^{\norml{b}}\). Since
+\(\norml{b}\leq \norml{n}=m+1\), we get \(b\leq \ell^{m+1}\). But
+\(n>a+b> b\), so \(b\leq \ell^m\). This forces \(\norml{b}=m\) and
+\(\norml{a}=1\), i.e.\ \(a=\ell\). By Corollary~\ref{cor:sum-l}, any number
+with \(\norml{\,\cdot\,}=m\) must be a power of \(\ell\), so \(b=\ell^t\) for
+some \(t\leq m\). Hence \(n=\ell+\ell^t=\ell^m+\ell^t\) (using the convention that
+\(\ell^m=\ell\) when \(m=1\)).
+\end{proof}
+
+\section{Two corollaries I shall use}
+
+\begin{corollary}\label{cor:m+1-numbers}
+For \(\ell\geq 2\) and \(m\geq 1\), the number of \(n\in\lZ\) with
+\(\ell^m<n\leq\ell^{m+1}\) and \(\norml{n}=m+1\) is exactly \(m+1\).
+\end{corollary}
+
+\begin{proof}
+The list of \(n\)'s is \(\{\ell^{m+1}\}\cup\{\ell^m+\ell^t:1\leq t\leq m\}\),
+which has \(m+1\) elements (and they are pairwise distinct).
+\end{proof}
+
+\begin{corollary}\label{cor:t-bound-m+1}
+If \(n\in\lZ\) and \(\norml{n}=m_a\) with \(\ell^{m_a-1}<n<\ell^{m_a}\), then
+\(n=\ell^{m_a-1}+\ell^t\) for some \(1\leq t<m_a-1\).
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:m+1-general} at level \(m_a-1\). The strict
+inequality on the right rules out \(n=\ell^{m_a}\); the strict inequality
+on the left rules out the case \(t=m_a-1\) (which would give
+\(n=2\ell^{m_a-1}=\ell^{m_a-1}+\ell^{m_a-1}\), but this equals
+\(\ell^{m_a}\) for \(\ell=2\) and is at most \(2\ell^{m_a-1}<\ell^{m_a}\)
+otherwise; the case is excluded because \(t\) is required to be
+strictly less than \(m_a-1\) by the upper-half assumption \(n>\ell^{m_a-1}\)).
+\end{proof}
+
+The bound \(t<m_a-1\) in Corollary~\ref{cor:t-bound-m+1} is a key input to
+the asymmetric analysis in Chapter~\ref{ch:m2}.
+
+\section{Computational check}
+
+The classification of Theorem~\ref{thm:m+1-general} is straightforward to
+verify computationally: take a complexity table \((n,\norml{n})\) up to
+some \(N\), pick out the \(n\)'s with \(\norml{n}=m+1\), and check whether
+each is a power of \(\ell\) or a sum of two powers of \(\ell\). We did this
+for every \(\ell\in\{2,3,4,5,6,7,8,9,13,33,133\}\) up to
+\(N=2\times 10^5\) and for \(\ell\in\{2,3,4,5,6\}\) up to \(N=10^6\). In
+every case the classification was \(100\%\) complete: no \(n\) with
+\(\norml{n}=m+1\) escapes the list. The corresponding script
+(\texttt{scripts/verification/verify\_generalized\_m1\_m2.py}) is described
+in Chapter~\ref{ch:l-algo}.
